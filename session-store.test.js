@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createSessionStore} from './session-store.js';
+const memory=()=>{const m=new Map;return{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
+const credentials={access_token:'access',refresh_token:'refresh',expires_at:9999999999,password:'never store'};
+test('remember session after browser tab closes, and clear on logout',()=>{const p=memory();createSessionStore(p,memory()).write(credentials);const reopened=createSessionStore(p,memory());assert.equal(reopened.restore().refresh_token,'refresh');assert.equal(reopened.read().password,undefined);reopened.clear();assert.equal(createSessionStore(p,memory()).read(),null)});
+test('migrate a previous tab-only session',()=>{const p=memory(),t=memory();t.setItem('hm-session',JSON.stringify(credentials));const s=createSessionStore(p,t);assert.equal(s.restore().access_token,'access');assert.equal(t.getItem('hm-session'),null);assert.equal(createSessionStore(p,memory()).read().access_token,'access')});
+test('fallback when persistent browser storage is blocked',()=>{const blocked={getItem(){throw Error()},setItem(){throw Error()},removeItem(){throw Error()}};const s=createSessionStore(blocked,memory());s.write(credentials);assert.equal(s.read().access_token,'access');s.clear();assert.equal(s.read(),null)});
