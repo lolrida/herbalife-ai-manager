@@ -1,0 +1,1 @@
+# Changelog\n\n## V4\n- Session refresh and paginated reads.\n- Search across record lists.\n- Consent-aware due follow-ups.\n- Validated simplified CSV PV import, unconfirmed until manual verification.\n- No automatic outreach, no new paid services.\n
