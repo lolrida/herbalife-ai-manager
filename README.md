@@ -1,3 +1,3 @@
 # Herbalife AI Manager
 
-Independent personal sales workspace. Not an official Herbalife application. No secrets or customer data in source control. Qualification targets are planning assumptions, not guaranteed outcomes.
+Independent Italian sales workspace, not an official Herbalife application. Eight modules, Supabase database and owner-only RLS, Render Node service. Run npm test and npm start. The default coach uses deterministic rules, not a language model. Optional AI Gateway requires server-side configuration and an authorized budget. Calendar export is ICS, not live sync. MyHerbalife PV are manually entered and confirmed. No credentials or customer information in Git. Qualification targets are planning assumptions.\n
