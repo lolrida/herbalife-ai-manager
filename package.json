@@ -1,0 +1,1 @@
+{"name":"herbalife-ai-manager","private":true,"type":"module","scripts":{"test":"node --check app.js && node --check api/coach.js"}}
