@@ -1,1 +1,19 @@
-{"name":"Herbalife AI Manager","short_name":"H Manager","start_url":"/","display":"standalone","background_color":"#101b17","theme_color":"#101b17","lang":"it"}
+{
+  "name": "Herbalife AI Manager",
+  "short_name": "H Manager",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101b17",
+  "theme_color": "#101b17",
+  "lang": "it",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "/",
+  "description": "Gestionale commerciale indipendente e privato"
+}
