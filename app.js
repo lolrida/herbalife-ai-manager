@@ -1,3 +1,4 @@
+import {film,score,extraShots,isSport} from "/film.js";
 import {recoveryState,recoveryUI} from "/recovery.js";
 import {steps,extra,parse,pack,unpack,rank,report} from "/retail.js";
 import {createSessionStore} from "/session-store.js";
@@ -152,23 +153,14 @@ function unitEstimate(p,rate){
  const saving=Math.round(base*rate/100)
  return {price,base,saving,cost:price-saving}
 }
-const campaigns=[
- ["511K","ROUTINE","La zip ha dato le dimissioni.","Una notte fuori. Otto flaconi. E lo spazzolino è ancora sul letto."],
- ["1433","SHAKER","Lo shaker al colloquio.","Un mio difetto? Mi agito facilmente."],
- ["508K","SIERO","Il mio bagno ha un portiere.","Altri flaconi? Solo su prenotazione."],
- ["1466","SPORT","Ho fatto diecimila passi.","Novemila per ritrovare le chiavi dello spogliatoio."],
- ["514K","MANI","Crema per le mani cercasi.","Ultima posizione nota? Una delle mie sette borse."],
- ["1467","BORSA","La borsa da palestra mi ha scritto.","Ci vediamo oggi o rinnovo il parcheggio?"],
- ["538K","GIORNO","La sveglia ha suonato tre volte.","Io e il cuscino trattiamo ancora per altri cinque minuti."],
- ["402K","FRAGOLA","Le scarpe hanno aperto una chat.","Si chiama «Quando usciamo?»"]
-]
+const campaigns=[["511K"],["1433"],["508K"],["1466"],["514K"],["1467"],["538K"],["402K"]]
 function catalogue(){
  const products=cache.products.filter(p=>p.discount_base!=null).sort((a,b)=>a.name.localeCompare(b.name,'it'))
  if(!products.length)return
  if(page==="Dashboard"||page==="Contabilità"){
-  root.append(button("Listino · Margini e Reel",()=>{page="Listino";render();window.scrollTo(0,0)},"primary"));return
+  root.append(add(el("div",undefined,"row"),button("Studio Reel",()=>{page="Studio Reel";render();window.scrollTo(0,0)},"primary"),button("Listino · Margini e Reel",()=>{page="Listino";render();window.scrollTo(0,0)})));return
  }
- if(page!=="Listino")return
+ if(page!=="Listino"&&page!=="Studio Reel")return
  const rate=Number(cache.profiles[0]?.discount??35)
  const panel=el("section",undefined,"card"),q=el("input"),mode=el("select"),qty=el("input"),list=el("div"),summary=el("p")
  q.placeholder="Cerca prodotto o codice";q.setAttribute("aria-label",q.placeholder)
@@ -197,66 +189,98 @@ function catalogue(){
  }
  list.style.cssText="overflow:auto;max-height:58vh";panel.style.minWidth="0"
  add(panel,el("h2","Listino privato · "+rate+"%"),el("p","Simulazione con vendita al listino. Margine teorico = base × sconto, arrotondato per unità. Costo stimato = listino meno sconto. Prima di rettifiche fiscali, logistica, spese e sconti al cliente. Per gli ordini usa il costo effettivo in fattura."),q,mode,el("label","Pezzi per articolo"),qty,summary,list)
- q.oninput=mode.onchange=qty.oninput=view;view();root.append(panel)
- const pool=campaigns.filter(c=>products.some(p=>p.active&&p.sku===c[0]))
+ q.oninput=mode.onchange=qty.oninput=view;view();if(page==="Listino")root.append(panel)
+ const pool=campaigns.map(c=>c[0]).filter(id=>products.some(p=>p.active&&p.sku===id))
  if(!pool.length)return
  const area=el("section",undefined,"card"),select=el("select"),copy=el("textarea"),stage=el("canvas"),status=el("p")
- const product=c=>products.find(p=>p.sku===c[0])
- for(const c of pool)select.add(new Option(product(c).name,c[0]))
- select.selectedIndex=Math.abs(Math.floor(Date.parse(today())/86400000)-Math.floor(Date.UTC(2026,11,22)/86400000))%pool.length
- select.setAttribute("aria-label","Prodotto del Reel");copy.rows=8;copy.readOnly=true;copy.setAttribute("aria-label","Post del giorno")
- stage.width=720;stage.height=1280;stage.style.cssText="width:100%;max-width:290px;border-radius:20px;display:block;margin:12px auto"
- const ctx=stage.getContext("2d")
- let start=0,rec,stream
- function update(){
-  const c=pool[select.selectedIndex]
-  copy.value="Pubblicità · Rida Carola, Distributore Indipendente Herbalife\n\n"+c[2]+" 😅\n"+c[3]+"\n\nVuoi conoscere "+product(c).name+"? Scrivimi "+c[1]+" in DM per la scheda italiana.\n\n#Firenze #Herbalife"
-  status.textContent="Bozza del giorno · verifica la scheda prima di pubblicare.";start=performance.now()
- }
- function paint(t){
-  const c=pool[select.selectedIndex],blue=campaigns.indexOf(c)%2
-  ctx.fillStyle=blue?"#bce3ff":"#ffdcbe";ctx.fillRect(0,0,720,1280);ctx.textAlign="center"
-  const ink="#142e40"
-  function words(text,y,size,color=ink){
-   ctx.font="bold "+size+"px sans-serif";ctx.fillStyle=color
-   const lines=[""]
-   for(const word of text.split(" ")){
-    if(ctx.measureText(lines.at(-1)+" "+word).width>540)lines.push("")
-    lines[lines.length-1]+=" "+word
-   }
-   lines.forEach((s,i)=>ctx.fillText(s.trim(),338,y+(i-(lines.length-1)/2)*size*1.17,548))
+ const product=id=>products.find(p=>p.sku===id)
+ for(const id of pool)select.add(new Option((id==="511K"?"12 step · ":id==="1433"?"3 secondi · ":"Studio · ")+product(id).name,id))
+ select.setAttribute("aria-label","Scegli il filmato")
+ copy.rows=11;copy.readOnly=true;copy.setAttribute("aria-label","Didascalia del Reel")
+ const shell=el("div"),options=el("div"),actions=el("div")
+ shell.style.cssText="display:flex;flex-wrap:wrap;gap:24px;align-items:center"
+ options.style.cssText="flex:1 1 270px;min-width:0"
+ actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"
+ stage.width=1080;stage.height=1920;stage.style.cssText="width:100%;max-width:330px;height:auto;aspect-ratio:9/16;border-radius:20px;display:block;background:#191512;margin:auto"
+ const ctx=stage.getContext("2d",{alpha:false})
+ const caps=["Pubblicità · Rida Carola, Distributore Indipendente Herbalife\n\nOre 23:58. Ho già fatto undici volte «ora mi alzo». 😅\nQuando arrivo al lavandino, parto dal gel.\n\nMetto il Gel Detergente Levigante HL/Skin sulle mani bagnate e faccio una schiuma leggera. Massaggio delicatamente viso e collo, risciacquo con acqua tiepida e tampono.\n\nVuoi leggere ingredienti e modalità d’uso? Scrivimi GEL in DM e ti mando la scheda italiana.\n\n#SkincareSerale #Detersione #Firenze","Pubblicità · Rida Carola, Distributore Indipendente Herbalife\n\nA, B o C? Scegli prima che finisca il conto alla rovescia. ⏱️\n\nPer una bustina di Herbalife24 Hydrate gusto arancia servono 500 ml d’acqua. Versa, chiudi la borraccia e agita energicamente. Una volta al giorno, al bisogno.\n\nScrivimi SHAKER in DM se vuoi l’etichetta italiana con ingredienti e avvertenze.\n\nIntegratore alimentare per adulti. Non superare la dose giornaliera consigliata. Non sostituisce una dieta varia ed equilibrata e uno stile di vita sano. Tenere fuori dalla portata dei bambini sotto i tre anni.\n\n#VitaAttiva #NutrizioneSportiva #Firenze"]
+ const img=url=>new Promise((resolve,reject)=>{const a=new Image();a.onload=()=>resolve(a);a.onerror=()=>reject(Error("Immagine non disponibile"));a.src=url})
+ let token=0,paint,track,seconds,current,raf,started
+ const stop=()=>{
+  cancelAnimationFrame(raf)
+  if(current){
+   const o=current;current=null
+   if(o.rec&&o.rec.state!=="inactive")o.rec.stop()
+   o.stream?.getTracks().forEach(x=>x.stop())
+   o.audio.close().catch(()=>{})
   }
-  words("PUBBLICITÀ   /   RIDA CAROLA   /   FIRENZE",166,22)
-  words(t<3.6?c[2]:t<8?c[3]:product(c).name,352,45)
-  ctx.save();ctx.translate(338+24*Math.sin(t*3),656+26*Math.cos(t*5));ctx.rotate(Math.sin(t*5)*(t>3.6&&t<8?.23:.07))
-  ctx.strokeStyle=ink;ctx.lineWidth=9;ctx.lineCap="round"
-  function stroke(x,y,a,b){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke()}
-  for(const dir of [-1,1]){stroke(dir*52,104,dir*68,170);stroke(dir*68,170,dir*102,170);stroke(dir*90,0,dir*171,60*Math.sin(t*6+dir))}
-  function rect(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();ctx.stroke()}
-  rect(-104,-111,208,230,38,blue?"#fffcef":"#fff7fb");rect(-113,-146,226,57,20,blue?"#7a8cff":"#ff8065")
-  for(const x of [-43,43]){ctx.fillStyle=ink;ctx.beginPath();ctx.ellipse(x,-20,12,t%2.8<.16?2:23,0,0,7);ctx.fill()}
-  ctx.beginPath();ctx.arc(0,23,36,0,Math.PI);ctx.stroke();ctx.restore()
-  words("Scrivimi "+c[1]+" in DM",955,38);words("Distributore Indipendente Herbalife",1036,24)
+  play.textContent="Riproduci con audio"
+  save.disabled=select.disabled=false
  }
- function loop(now){if(!stage.isConnected){if(rec?.state==="recording")rec.stop();return}paint(((now-start)/1000)%13);requestAnimationFrame(loop)}
- const save=button("Esporta Reel · 13 s",()=>{
+ const play=button("Riproduci con audio",()=>{if(current){stop();paint(0);status.textContent="Riproduzione interrotta."}else run(false)})
+ const save=button("Esporta video",()=>run(true),"primary")
+ async function run(exporting){
+  stop()
+  const id=select.value,n=token
   try{
-   const type=["video/mp4","video/webm;codecs=vp8","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))
-   if(!type)throw Error()
-   stream=stage.captureStream(25);rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:4000000})
-   const chunks=[];rec.ondataavailable=e=>chunks.push(e.data)
-   rec.onstop=()=>{
-    stream.getTracks().forEach(x=>x.stop());save.disabled=select.disabled=false
-    if(!stage.isConnected||!chunks.some(x=>x.size)){status.textContent="Esportazione interrotta";return}
-    const a=el("a");a.href=URL.createObjectURL(new Blob(chunks,{type}));a.download="Reel-"+select.value+(type.includes("mp4")?".mp4":".webm");a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);status.textContent="Video generato · controlla il download."
+   const audio=new AudioContext(),job={audio};current=job
+   select.disabled=true;save.disabled=true
+   await audio.resume()
+   if(n!==token||!stage.isConnected||current!==job){if(current===job)stop();return}
+   const buffer=audio.createBuffer(2,track[0].length,44100)
+   track.forEach((v,i)=>buffer.copyToChannel(v,i))
+   const source=audio.createBufferSource(),gain=audio.createGain()
+   source.buffer=buffer;gain.gain.value=.78;source.connect(gain);gain.connect(audio.destination)
+   if(exporting){
+    const type=["video/mp4;codecs=avc1.42E028,mp4a.40.2","video/mp4","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))
+    if(!type)throw Error()
+    const dest=audio.createMediaStreamDestination();gain.connect(dest)
+    const stream=job.stream=stage.captureStream(30);stream.addTrack(dest.stream.getAudioTracks()[0])
+    const rec=job.rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8500000,audioBitsPerSecond:192000})
+    const parts=[]
+    rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
+    rec.onstop=()=>{
+     if(!stage.isConnected||token!==n||!job.complete||!parts.length){status.textContent="Registrazione interrotta. Riprova lasciando la pagina visibile.";return}
+     const a=el("a");a.href=URL.createObjectURL(new Blob(parts,{type:rec.mimeType||type}))
+     a.download="Rida-"+id+(type.includes("mp4")?".mp4":".webm");a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+     status.textContent="Esportazione completata · "+a.download
+    }
+    rec.onerror=()=>{job.complete=false;if(current===job)stop()}
+    paint(0);rec.start()
    }
-   start=performance.now();paint(0);rec.start();select.disabled=save.disabled=true;status.textContent="Registrazione in corso, lascia aperta questa pagina."
-   const current=rec;setTimeout(()=>{if(current.state==="recording")current.stop()},13000)
-  }catch{stream?.getTracks().forEach(x=>x.stop());status.textContent="Registrazione non disponibile in questo browser."}
- })
- select.onchange=update;update()
- add(area,el("h2","Post e Reel del giorno"),select,copy,button("Copia post",async()=>{try{await navigator.clipboard.writeText(copy.value);status.textContent="Testo copiato"}catch{copy.select();status.textContent="Copia il testo selezionato"}}),stage,save,status)
- root.append(area);requestAnimationFrame(loop)
+   status.textContent=exporting?"Registrazione in corso. Tieni la scheda visibile.":"In riproduzione"
+   play.textContent=exporting?"Annulla":"Ferma";started=audio.currentTime;source.start()
+   const loop=()=>{
+    if(current!==job)return
+    if(!stage.isConnected||document.hidden){stop();return}
+    const t=audio.currentTime-started
+    if(t>=seconds){job.complete=true;stop();paint(.5);if(!exporting)status.textContent="Anteprima completata.";return}
+    paint(t);raf=requestAnimationFrame(loop)
+   }
+   loop()
+  }catch{stop();status.textContent="Il browser non supporta questa funzione. Prova con un browser aggiornato."}
+ }
+ async function update(){
+  const n=++token,id=select.value,sport=isSport(id),detail=extraShots[id]
+  stop();play.disabled=save.disabled=true;ctx.clearRect(0,0,1080,1920)
+  seconds=sport?14:15;status.textContent="Caricamento delle immagini…"
+  copy.value=id==="511K"?caps[0]:id==="1433"?caps[1]:"Pubblicità · Rida Carola, Distributore Indipendente Herbalife\n\n"+detail[0]+" "+detail[1]+"\n\n"+product(id).name+"\nScrivimi "+detail[2]+" in DM per la scheda italiana."
+  try{
+   const [frames,set,pack]=await Promise.all([detail?null:img("/set"+Number(sport)+".webp"),img("/set2.webp"),img("/pack/"+id)])
+   if(n!==token||!stage.isConnected)return
+   paint=film(ctx,id,frames,set,pack,"Rida Carola",product(id).name);track=score(sport)
+   paint(.55);play.disabled=save.disabled=false
+   status.textContent=seconds+" s · 1080 × 1920 · Musica originale · "+(detail?"Scheda animata":"Scene fotografiche IA e confezione ufficiale")
+  }catch{if(n===token)status.textContent="Caricamento non riuscito. Riprova selezionando il prodotto."}
+ }
+ select.onchange=update
+ const copyBtn=button("Copia didascalia",async()=>{try{await navigator.clipboard.writeText(copy.value);status.textContent="Didascalia copiata"}catch{copy.select();status.textContent="Copia il testo selezionato"}})
+ add(actions,play,save,copyBtn);add(options,select,status,copy,actions)
+ add(shell,stage,options);add(area,el("h2",page==="Studio Reel"?"Scegli un video":"Studio Reel"),shell);root.append(area)
+ const watcher=new MutationObserver(()=>{if(!stage.isConnected){watcher.disconnect();document.removeEventListener("visibilitychange",pause);++token;stop()}})
+ function pause(){if(document.hidden&&current)stop()}
+ document.addEventListener("visibilitychange",pause);watcher.observe(root,{childList:true})
+ update()
 }
 
 const recovery=recoveryUI({root,base:BASE,key:KEY,login,clear:()=>{++sessionEpoch;session=null;cache={};store.clear()}})
