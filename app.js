@@ -5,7 +5,8 @@ import {recoveryState,recoveryUI} from "/recovery.js";
 import {steps,extra,parse,pack,unpack,rank,report} from "/retail.js";
 import {createSessionStore} from "/session-store.js";
 const BASE="https://zmzddynfdnrhcvivbtms.supabase.co", KEY="sb_publishable_G5L4kzD_mPWNYVA7Tf4Pcw_e4rM1a4F";
-const store=createSessionStore(window.localStorage,window.sessionStorage);let session=null, page="CRM", cache={},sessionEpoch=0; const root=document.querySelector("#root"),nav=document.querySelector("#nav"),logout=document.querySelector("#logout");
+const store=createSessionStore(window.localStorage,window.sessionStorage);const routes=new Map([["#agenda","Calendario"],["#assistente","Sales AI"],["#clienti","CRM"],["#reel","Studio Reel"],["#listino","Listino"]])
+let session=null, page=routes.get(location.hash)||"CRM", cache={},sessionEpoch=0; const root=document.querySelector("#root"),nav=document.querySelector("#nav"),logout=document.querySelector("#logout");
 const el=(tag,txt,cls)=>{let x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;if(cls)x.className=cls;return x};const add=(p,...xs)=>{p.append(...xs);return p};const button=(txt,fn,cls)=>{const b=el("button",txt,cls);b.type="button";b.onclick=fn;return b};const money=x=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(x);const today=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Rome"});
 let refreshPending=null;
 async function refreshSession(){
@@ -172,7 +173,7 @@ const privacy=el("small","Non inserire nomi, email, numeri di telefono o dati sa
 add(c,suggestions,out,q,send,notice,actionBox,privacy);return c}
 
 const sectionNames={"Dashboard":"Oggi","Calendario":"Agenda","Contabilità":"Finanze","Sales AI":"Assistente","Supervisore":"Obiettivo"}
-let renderVersion=0;async function render(){const version=++renderVersion;root.replaceChildren(el("div","Caricamento…","loading"));try{const tables=["profiles","goals","agent_sessions","agent_messages","retail_records",...Object.keys(schemas).filter(t=>!kinds.includes(t))];const vals=await Promise.all(tables.map(t=>db(t)));if(version!==renderVersion||!session)return;cache=Object.fromEntries(tables.map((t,i)=>[t,vals[i]]));Object.assign(cache,extract(cache.retail_records));delete cache.retail_records;const m=metrics();renderMenu();root.replaceChildren(pageHead());if(page==="CRM"){clients();return}catalogue();retailView();if(page==="Dashboard"||page==="Statistiche"){add(root,tracker(m),cards([["Clienti",m.clients],["Team",m.team],["Ricavi",money(m.revenue)],["Risultato stimato",money(m.profit)],["Ordini pagati",m.paid],["Spese",money(m.expenses)]]));if(page==="Dashboard")add(root,overviewColumns(dailyOverview(),followups()),monthChart(),coach(m));else add(root,monthChart(),overviewColumns(weeklyPlan(m),funnel()),el("p","Risultato stimato prima delle imposte; i resi parziali e i tributi non sono ancora modellati."))}if(page==="Supervisore"){add(root,tracker(m),goalSettings(m),weeklyPlan(m),volumeImport(),editor("volume_entries","Registro PV",cache.volume_entries))}if(page==="Team")root.append(editor("team_members","Distributori",cache.team_members));if(page==="Calendario"){reelPlan();root.append(calendarTools());add(root,editor("events","Appuntamenti",cache.events),editor("tasks","Attività",cache.tasks));root.append(el("p","Esporta gli eventi in formato ICS per importarli in Calendario Apple. Sincronizzazione diretta non attiva."))}if(page==="Contabilità"){for(const [t,n] of [["orders","Ordini"],["order_items","Righe ordine"],["expenses","Spese"],["products","Catalogo"]]){const e=editor(t,n,cache[t]);if(t==="products")root.append(add(el("details",undefined,"card"),el("summary","Gestisci il catalogo · "+cache.products.length),e));else root.append(e)}}if(page==="Sales AI")root.append(overviewColumns(coach(m),conversationHistory()))}catch(e){if(version!==renderVersion||!session)return;root.replaceChildren();error(e);root.append(button("Riprova",render))}}
+let renderVersion=0;async function render(){const version=++renderVersion;root.replaceChildren(el("div","Caricamento…","loading"));try{const tables=["profiles","goals","agent_sessions","agent_messages","retail_records",...Object.keys(schemas).filter(t=>!kinds.includes(t))];const vals=await Promise.all(tables.map(t=>db(t)));if(version!==renderVersion||!session)return;cache=Object.fromEntries(tables.map((t,i)=>[t,vals[i]]));Object.assign(cache,extract(cache.retail_records));delete cache.retail_records;const m=metrics();if(routes.has(location.hash)&&routes.get(location.hash)!==page)history.replaceState(null,"",location.pathname);renderMenu();root.replaceChildren(pageHead());if(page==="CRM"){clients();return}catalogue();retailView();if(page==="Dashboard"||page==="Statistiche"){add(root,tracker(m),cards([["Clienti",m.clients],["Team",m.team],["Ricavi",money(m.revenue)],["Risultato stimato",money(m.profit)],["Ordini pagati",m.paid],["Spese",money(m.expenses)]]));if(page==="Dashboard")add(root,overviewColumns(dailyOverview(),followups()),monthChart(),coach(m));else add(root,monthChart(),overviewColumns(weeklyPlan(m),funnel()),el("p","Risultato stimato prima delle imposte; i resi parziali e i tributi non sono ancora modellati."))}if(page==="Supervisore"){add(root,tracker(m),goalSettings(m),weeklyPlan(m),volumeImport(),editor("volume_entries","Registro PV",cache.volume_entries))}if(page==="Team")root.append(editor("team_members","Distributori",cache.team_members));if(page==="Calendario"){reelPlan();root.append(calendarTools());add(root,editor("events","Appuntamenti",cache.events),editor("tasks","Attività",cache.tasks));root.append(el("p","Esporta gli eventi in formato ICS per importarli in Calendario Apple. Sincronizzazione diretta non attiva."))}if(page==="Contabilità"){for(const [t,n] of [["orders","Ordini"],["order_items","Righe ordine"],["expenses","Spese"],["products","Catalogo"]]){const e=editor(t,n,cache[t]);if(t==="products")root.append(add(el("details",undefined,"card"),el("summary","Gestisci il catalogo · "+cache.products.length),e));else root.append(e)}}if(page==="Sales AI")root.append(overviewColumns(coach(m),conversationHistory()))}catch(e){if(version!==renderVersion||!session)return;root.replaceChildren();error(e);root.append(button("Riprova",render))}}
 
 
 function overviewColumns(...items){const wrap=el("div",undefined,"overview-columns");wrap.append(...items);return wrap}
@@ -287,14 +288,22 @@ function reelPlan(){
  const items=cache.events.filter(e=>e.external_id?.startsWith("reel-quiz-it-")).sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at))
  if(!items.length)return
  const panel=el("section",undefined,"card reel-plan")
- add(panel,el("h2","Piano Reel"),el("p","Orari proposti in Italia. Queste voci di agenda non pubblicano su Meta."))
+ add(panel,el("h2","Piano Reel"),el("p","Orari italiani. Gli stati indicano l’ultima verifica su Facebook. Le modifiche in agenda non cambiano la programmazione Meta."))
  for(const e of items){
   const sku=e.external_id.split("-").pop(),p=cache.products.find(p=>p.sku===sku&&p.active)
   const row=el("div",undefined,"planned-row")
   const time=new Date(e.starts_at).toLocaleString("it-IT",{timeZone:"Europe/Rome",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})
-  add(row,add(el("div"),el("small",time),el("strong",e.title),el("small",p?.name||"Prodotto non attivo")))
+  const info=add(el("div"),el("small",time),el("strong",e.title),el("small",p?.name||"Prodotto non attivo"))
+  const fb=e.external_id.match(/-fb\.(\d{10,22})-/)
+  if(fb){
+   const link=el("a","Pubblicato su Facebook ↗")
+   link.href="https://www.facebook.com/reel/"+fb[1]+"/";link.rel="noopener noreferrer";link.target="_blank";info.append(link)
+  }else if(e.kind==="Programmato su Facebook"){
+   info.append(el("small",Date.parse(e.starts_at)>Date.now()?"Programmato su Facebook":"Programmazione passata · verifica su Facebook"))
+  }else info.append(el("small","In preparazione"))
+  row.append(info)
   if(p&&campaigns.some(c=>c[0]===sku)){
-   const show=button("Apri",()=>{chosenFilm=sku;page="Studio Reel";window.scrollTo(0,0);render()})
+   const show=button("Video",()=>{chosenFilm=sku;page="Studio Reel";window.scrollTo(0,0);render()})
    show.setAttribute("aria-label","Apri Reel "+sku)
    row.append(show)
   }
@@ -438,6 +447,7 @@ function catalogue(){
 }
 
 const recovery=recoveryUI({root,base:BASE,key:KEY,login,clear:()=>{++sessionEpoch;session=null;cache={};store.clear()}})
+window.addEventListener("hashchange",()=>{const next=routes.get(location.hash);if(next&&page!==next){page=next;if(session){window.scrollTo(0,0);render()}}})
 const callback=recoveryState(location.hash)
 if(callback){history.replaceState(null,"",location.pathname);nav.hidden=true;logout.hidden=true;if(callback.invalid)recovery.failed();else {const token=callback.token;delete callback.token;recovery.change(token)}}
 else if(location.hash==="#recupero"){history.replaceState(null,"",location.pathname);recovery.request()}
