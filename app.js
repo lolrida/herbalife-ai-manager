@@ -194,7 +194,7 @@ function catalogue(){
  if(!pool.length)return
  const area=el("section",undefined,"card"),select=el("select"),copy=el("textarea"),stage=el("canvas"),status=el("p")
  const product=id=>products.find(p=>p.sku===id)
- for(const id of pool)select.add(new Option((id==="511K"?"12 step · ":id==="1433"?"3 secondi · ":"Studio · ")+product(id).name,id))
+ for(const id of pool)select.add(new Option((id==="511K"?"Trova l’errore · ":id==="1433"?"3 secondi · ":"Quiz · ")+product(id).name,id))
  select.setAttribute("aria-label","Scegli il filmato")
  copy.rows=11;copy.readOnly=true;copy.setAttribute("aria-label","Didascalia del Reel")
  const shell=el("div"),options=el("div"),actions=el("div")
@@ -203,9 +203,13 @@ function catalogue(){
  actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"
  stage.width=1080;stage.height=1920;stage.style.cssText="width:100%;max-width:330px;height:auto;aspect-ratio:9/16;border-radius:20px;display:block;background:#191512;margin:auto"
  const ctx=stage.getContext("2d",{alpha:false})
- const caps=["Pubblicità · Rida Carola, Distributore Indipendente Herbalife\n\nOre 23:58. Ho già fatto undici volte «ora mi alzo». 😅\nQuando arrivo al lavandino, parto dal gel.\n\nMetto il Gel Detergente Levigante HL/Skin sulle mani bagnate e faccio una schiuma leggera. Massaggio delicatamente viso e collo, risciacquo con acqua tiepida e tampono.\n\nVuoi leggere ingredienti e modalità d’uso? Scrivimi GEL in DM e ti mando la scheda italiana.\n\n#SkincareSerale #Detersione #Firenze","Pubblicità · Rida Carola, Distributore Indipendente Herbalife\n\nA, B o C? Scegli prima che finisca il conto alla rovescia. ⏱️\n\nPer una bustina di Herbalife24 Hydrate gusto arancia servono 500 ml d’acqua. Versa, chiudi la borraccia e agita energicamente. Una volta al giorno, al bisogno.\n\nScrivimi SHAKER in DM se vuoi l’etichetta italiana con ingredienti e avvertenze.\n\nIntegratore alimentare per adulti. Non superare la dose giornaliera consigliata. Non sostituisce una dieta varia ed equilibrata e uno stile di vita sano. Tenere fuori dalla portata dei bambini sotto i tre anni.\n\n#VitaAttiva #NutrizioneSportiva #Firenze"]
+ const caps=["Pubblicità · Rida Carola, Distributore Indipendente Herbalife\n\nCi sono due immagini. Una delle 8 del mattino e una delle 11 di sera. Ti bastano tre secondi per trovare il dettaglio che manca? 👀\n\nUn indizio per stasera. Quando arrivi al lavandino, ripensa a dove hai passato il pennello stamattina.\n\nPer il Gel Detergente Levigante HL/Skin, fai una schiuma leggera sulle mani bagnate. Massaggia delicatamente viso e collo, risciacqua con acqua tiepida e tampona.\n\nScrivimi GEL in DM per la scheda italiana.\n\n#Detersione #Skincare #Firenze","Pubblicità · Rida Carola, Distributore Indipendente Herbalife\n\n250, 500 o 750 ml? Scegli a mente prima che il tempo scada. ⏱️\n\nUna bustina di Herbalife24 Hydrate gusto arancia si prepara con 500 ml d’acqua. Versa la bustina e agita energicamente. Una volta al giorno, al bisogno.\n\nScrivimi SHAKER in DM per l’etichetta italiana con ingredienti e avvertenze.\n\nIntegratore alimentare per adulti. Non superare la dose giornaliera consigliata. Non sostituisce una dieta varia ed equilibrata e uno stile di vita sano. Tenere fuori dalla portata dei bambini sotto i tre anni.\n\n#VitaAttiva #NutrizioneSportiva #Firenze"]
  const img=url=>new Promise((resolve,reject)=>{const a=new Image();a.onload=()=>resolve(a);a.onerror=()=>reject(Error("Immagine non disponibile"));a.src=url})
  let token=0,paint,track,seconds,current,raf,started
+ const ad=el("input"),choice=el("label")
+ ad.type="checkbox";ad.checked=false;ad.style.width="auto"
+ add(choice,ad,el("span"," Aggiungi «ADV · Herbalife» nei primi 3 secondi per la versione promozionale"))
+ ad.onchange=()=>{if(paint&&!current)paint(.55)}
  const stop=()=>{
   cancelAnimationFrame(raf)
   if(current){
@@ -215,7 +219,7 @@ function catalogue(){
    o.audio.close().catch(()=>{})
   }
   play.textContent="Riproduci con audio"
-  save.disabled=select.disabled=false
+  ad.disabled=save.disabled=select.disabled=false
  }
  const play=button("Riproduci con audio",()=>{if(current){stop();paint(0);status.textContent="Riproduzione interrotta."}else run(false)})
  const save=button("Esporta video",()=>run(true),"primary")
@@ -224,7 +228,7 @@ function catalogue(){
   const id=select.value,n=token
   try{
    const audio=new AudioContext(),job={audio};current=job
-   select.disabled=true;save.disabled=true
+   ad.disabled=true;select.disabled=true;save.disabled=true
    await audio.resume()
    if(n!==token||!stage.isConnected||current!==job){if(current===job)stop();return}
    const buffer=audio.createBuffer(2,track[0].length,44100)
@@ -242,7 +246,7 @@ function catalogue(){
     rec.onstop=()=>{
      if(!stage.isConnected||token!==n||!job.complete||!parts.length){status.textContent="Registrazione interrotta. Riprova lasciando la pagina visibile.";return}
      const a=el("a");a.href=URL.createObjectURL(new Blob(parts,{type:rec.mimeType||type}))
-     a.download="Rida-"+id+(type.includes("mp4")?".mp4":".webm");a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+     a.download="Quiz-"+id+(ad.checked?"-ADV":"")+(type.includes("mp4")?".mp4":".webm");a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
      status.textContent="Esportazione completata · "+a.download
     }
     rec.onerror=()=>{job.complete=false;if(current===job)stop()}
@@ -262,20 +266,20 @@ function catalogue(){
  }
  async function update(){
   const n=++token,id=select.value,sport=isSport(id),detail=extraShots[id]
-  stop();play.disabled=save.disabled=true;ctx.clearRect(0,0,1080,1920)
+  stop();paint=null;play.disabled=save.disabled=true;ctx.clearRect(0,0,1080,1920)
   seconds=sport?14:15;status.textContent="Caricamento delle immagini…"
-  copy.value=id==="511K"?caps[0]:id==="1433"?caps[1]:"Pubblicità · Rida Carola, Distributore Indipendente Herbalife\n\n"+detail[0]+" "+detail[1]+"\n\n"+product(id).name+"\nScrivimi "+detail[2]+" in DM per la scheda italiana."
+  copy.value=id==="511K"?caps[0]:id==="1433"?caps[1]:"Pubblicità · Rida Carola, Distributore Indipendente Herbalife\n\n"+detail[0]+" "+detail[1]+"\n\n"+detail[2]+". "+detail[3]+"\n\n"+product(id).name+"\nScrivimi "+detail[4]+" in DM per la scheda italiana."
   try{
    const [frames,set,pack]=await Promise.all([detail?null:img("/set"+Number(sport)+".webp"),img("/set2.webp"),img("/pack/"+id)])
    if(n!==token||!stage.isConnected)return
-   paint=film(ctx,id,frames,set,pack,"Rida Carola",product(id).name);track=score(sport)
+   const frame=film(ctx,id,frames,set,pack,product(id).name);paint=t=>frame(t,ad.checked);track=score(sport)
    paint(.55);play.disabled=save.disabled=false
-   status.textContent=seconds+" s · 1080 × 1920 · Musica originale · "+(detail?"Scheda animata":"Scene fotografiche IA e confezione ufficiale")
+   status.textContent=seconds+" s · 1080 × 1920 · Musica originale · "+(detail?"Quiz di 3 secondi con confezione ufficiale":"Scene fotografiche IA e confezione ufficiale")
   }catch{if(n===token)status.textContent="Caricamento non riuscito. Riprova selezionando il prodotto."}
  }
  select.onchange=update
  const copyBtn=button("Copia didascalia",async()=>{try{await navigator.clipboard.writeText(copy.value);status.textContent="Didascalia copiata"}catch{copy.select();status.textContent="Copia il testo selezionato"}})
- add(actions,play,save,copyBtn);add(options,select,status,copy,actions)
+ add(actions,play,save,copyBtn);add(options,select,status,choice,copy,actions)
  add(shell,stage,options);add(area,el("h2",page==="Studio Reel"?"Scegli un video":"Studio Reel"),shell);root.append(area)
  const watcher=new MutationObserver(()=>{if(!stage.isConnected){watcher.disconnect();document.removeEventListener("visibilitychange",pause);++token;stop()}})
  function pause(){if(document.hidden&&current)stop()}

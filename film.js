@@ -47,7 +47,7 @@ export function score(sport,rate=44100){
  const step=sport?.5:.625
  const accords=sport?[[38,50,53,57,64],[34,50,53,57,62],[36,48,55,60,64],[33,48,52,55,59]]:[[41,57,60,64,67],[40,55,59,62,67],[38,53,57,60,64],[43,55,59,62,69]]
  for(let i=0;i<duration/step;i++){
-  const t=i*step,ch=accords[Math.floor(i/4)%4],quiet=sport?t>=3&&t<6:t>=1.875&&t<3.75
+  const t=i*step,ch=accords[Math.floor(i/4)%4],quiet=sport?t>=3&&t<6:t>=3.25&&t<6.25
   if(quiet)continue
   if(i%4===0){
    ch.slice(1).forEach((n,j)=>tone(t+j*.012,n,step*4,.081,(j-1.5)*.24))
@@ -69,16 +69,23 @@ export function score(sport,rate=44100){
   for(const m of [0,1,1.5,6,8,10,11.5]){rush(m-.18,.18,.42,.3,true);rush(m,.4,.37,-.3)}
   for(let i=0;i<52;i++)drop(8+Math.abs(noise())*1.35,.04,460+Math.abs(noise())*1050,noise()*.65)
  }else{
-  for(const t of [0,1.875,2.4,2.95]){drop(t,.19,620,-.1);drop(t+.072,.14,880,.1)}
-  rush(3.35,.4,.32,.13,true);rush(3.75,.6,.23,-.27)
-  for(let i=0;i<62;i++)drop(6.25+Math.abs(noise())*2.15,.027,448+Math.abs(noise())*740,noise()*.7)
-  rush(6.25,1.7,.19,.3);rush(9.8,.2,.26,0,true);rush(11.57,.3,.28,0,true)
-  tone(11.875,84,1.65,.18,-.2);tone(11.94,88,1.42,.12,.25)
+  for(const t of [0,1.625,3.25,8.125,10,12.5]){
+   rush(t-.215,.215,.26,.18,true);rush(t,.33,.2,-.12)
+  }
+  for(let i=0;i<3;i++){
+   const time=3.25+i
+   kick(time,.31);tone(time,76+i*2,.4,.21,0);tap(time,.105,-.18);tap(time+.5,.06,.22)
+  }
+  rush(5.78,.47,.29,0,true);tone(6.25,83,.86,.21,-.13);tone(6.38,88,1.05,.17,.12)
+  for(const at of [6.25,6.52])rush(at,.34,.25)
+  for(let i=0;i<42;i++)drop(10+Math.abs(noise())*1.5,.025,540+Math.abs(noise())*660,noise()*.67)
+  rush(10,1.4,.15,.3)
+  tone(12.5,84,1.65,.18,-.2);tone(12.56,88,1.42,.12,.25)
  }
  for(const channel of out)for(let k=0;k<frames;k++)channel[k]=.92*Math.tanh(channel[k]*1.6)*Math.min(1,(frames-k)/(.18*rate),k/55)
  return out
 }
-export const extraShots={"1466":["Quante porzioni nel barattolo?","20 porzioni al gusto açaí.","SPORT"],"1467":["Preferisci le monoporzioni?","10 bustine al gusto açaí.","BORSA"],"508K":["Quel 10% sul flacone?","È la niacinamide.","SIERO"],"514K":["Una lozione. Due usi.","Per mani e corpo.","MANI"],"538K":["Cosa trovi sul tubetto?","Crema giorno SPF 30.","GIORNO"],"402K":["Che gusto porti in borsa?","Fragola. 10 bustine da 45 g.","FRAGOLA"]}
+export const extraShots={"1466":["20 porzioni in 4","Quante ne spettano a testa?","5 a testa","20 porzioni divise per 4 persone.","SPORT"],"1467":["Hai lasciato a casa il misurino.","Barattolo o bustine?","Bustine","Il formato da 10 è già porzionato.","BORSA"],"508K":["10% oppure 30 ml?","Quanto siero c’è?","30 ml","Il 10% si riferisce alla niacinamide.","SIERO"],"514K":["Mani o corpo?","Dove usi la lozione?","Su entrambi","Un flacone da 147 ml per due usi.","MANI"],"538K":["30 oppure 50?","Qual è il fattore di protezione?","SPF 30","50 ml è la quantità nel tubetto.","GIORNO"],"402K":["10 bustine da 45 g","Quanto gel c’è in tutto?","450 g","45 g è il peso di una bustina.","FRAGOLA"]}
 const boxes={
  "511K":[679,118,821,653],"1433":[518,171,1000,709],"508K":[668,177,832,593],
  "1466":[524,148,979,696],"514K":[677,112,823,659],"1467":[573,142,920,679],
@@ -87,7 +94,7 @@ const boxes={
 export const isSport=k=>["1433","1466","1467","402K"].includes(k)
 const min=Math.min,max=Math.max,pi=Math.PI,cl=x=>max(0,min(1,x)),ease=x=>1-(1-cl(x))**3
 const mod=x=>x-Math.floor(x)
-export function film(ctx,sku,photos,set,pack,brand="Rida Carola",name=""){
+export function film(ctx,sku,photos,set,pack,name=""){
  const sport=isSport(sku),hero=sku==="511K"||sku==="1433",W=1080,H=1920,cx=506
  const [x0,y0,x1,y1]=boxes[sku],pw=x1-x0,ph=y1-y0
  const white="#fffaf0",yellow="#ffe273",orange="#ff8c17",dark="#26190d"
@@ -151,60 +158,93 @@ export function film(ctx,sku,photos,set,pack,brand="Rida Carola",name=""){
   glow(center+ww*.42,floor-hh*.76,65+12*Math.cos(3*t),sport?"#ff732557":"#ffde8d59")
   spray(t,!sport)
  }
- function label(t,light=false){
-  if(!light)shade("#000000a8","#00000000",0,285)
-  txt("PUBBLICITÀ    /    "+brand.toUpperCase(),cx,154,29,"b",light?dark:white,805,"center",4)
-  txt("Distributore Indipendente Herbalife",cx,199,31,"r",light?dark:white,800)
- }
  function flash(delta,strength=.65){
   if(delta>=0&&delta<.18){ctx.save();ctx.globalAlpha=strength*(1-delta/.18)**2;rect("#ffedc5");ctx.restore()}
  }
- function caption(a,b,u){
-  shade("#07040000","#150903d6",850,1640)
-  const dy=64*(1-ease(u*4))
-  txt(a,cx,1230+dy,87,"b",white,840)
-  txt(b,cx,1350+dy,110,"e",yellow,855)
+ function countdown(u,x,y,r){
+  const k=Math.floor(u),fraction=u-k
+  ctx.save()
+  ctx.beginPath();ctx.arc(x,y,r+11,0,2*pi);ctx.fillStyle="#101816ed";ctx.fill()
+  ctx.lineWidth=7;ctx.strokeStyle="#fff6de44";ctx.beginPath();ctx.arc(x,y,r,0,pi*2);ctx.stroke()
+  ctx.strokeStyle=yellow;ctx.lineCap="round"
+  ctx.beginPath();ctx.arc(x,y,r,-pi/2,-pi/2+2*pi*(1-fraction));ctx.stroke()
+  txt(String(3-k),x,y+3,r*(1.15+.22*(1-ease(fraction*5))),"d")
+  ctx.restore()
+ }
+ // Keep both time slots in view while the three-second clock runs.
+ function compare(t,answer){
+  const u=t-3.25
+  const w=photos.width/2,h=photos.height/2
+  rect("#141a18")
+  for(let i=0;i<2;i++){
+   const sy=i?0.544:0.555
+   const middle=i?1390:500
+   const sw=(w-14)*(.985-.016*min(u,3.8)),sh=sw*1000/W
+   ctx.drawImage(photos,w*i+(w-sw)/2,h*sy-sh/2,sw,sh,0,middle-500,W,1000)
+  }
+  shade("#0000006a","#00000000",0,300)
+  shade("#07040000","#080808a3",1550,1920)
+  function timeStamp(y,s){
+   rect("#0a1413dc",78,y-38,176,77)
+   txt(s,166,y+2,46,"b",white,157)
+  }
+  timeStamp(201,"08:00");timeStamp(1132,"23:00")
+  rect("#0d2421",0,827,W,210)
+  rect(yellow,0,825,W,4);rect(yellow,0,1036,W,4)
+  if(!answer){
+   txt("COSA HA SALTATO?",430,936,94,"d",white,703)
+   countdown(u,895,931,73)
+  }else{
+   txt("IL COLLO.",cx,938,138,"d",yellow)
+   for(let i=0;i<2;i++){
+    const a=cl((t-6.25-.27*i)*2.8)
+    if(!a)continue
+    ctx.save();ctx.translate(i?526:399,i?1533:635)
+    ctx.rotate(i?-.1:-.21)
+    for(const [color,line] of [["#47290b80",15],[yellow,9]]){
+     ctx.strokeStyle=color;ctx.lineWidth=line;ctx.lineCap="round"
+     ctx.beginPath();ctx.ellipse(0,0,i?208:177,i?94:126,0,-1.7,-1.7+6.6*ease(a));ctx.stroke()
+    }
+    ctx.restore()
+   }
+  }
  }
  function skin(t){
-  if(t<1.875){
-   shot(0,1.02+.1*t,.44,.49)
-   shade("#140b08ad","#140b0800",0,800)
-   txt("23:58",cx,421,206,"r",white,760,"center",-5)
-   caption("La mia skincare","in 12 step.",t)
-  }else if(t<3.75){
-   const u=t-1.875
-   shot(0,1.57+.026*u,.67,.56);shade("#0d050300","#130a06ea",680,H)
-   for(let i=0;i<3;i++){
-    const a=cl((u-i*.42)/.24)
-    if(!a)continue
-    ctx.save();ctx.globalAlpha=a*.68
-    const y=398+95*i-38*(1-ease(a))
-    txt("«Ora mi alzo.»",cx+145-i*138,y,63,"e",white,700);ctx.restore()
-   }
-   txt("11 sono",cx,1195,105,"b",white)
-   txt("«Ora mi alzo.»",cx,1338,114,"e",yellow)
-  }else if(t<6.25){
-   const u=t-3.75
-   stage(u,1.05-.05*ease(u/.72)-.016*u,cx,1310,864)
-   txt("Il dodicesimo?",cx,324,85,"e",dark)
-   txt("HL/Skin",cx,1445,100,"b",dark)
-   txt("Gel Detergente Levigante",cx,1542,54,"r",dark)
-   flash(u)
-  }else if(t<11.875){
-   const ix=t<8.125?1:t<10?2:3,u=t-(ix===1?6.25:ix===2?8.125:10)
-   shot(ix,ix===2?1.18-u*.085:1+.059*u,.56,.52)
-   if(ix===1)spray(t,true)
-   const lines=[[],["Mani bagnate.","Fai schiuma."],["Massaggia piano","viso e collo."],["Risciacqua, poi","tampona."]][ix]
-   caption(lines[0],lines[1],u);flash(u,.27)
+  if(t<1.625){
+   shot(0,1.02+.063*t,.34,.64)
+   shade("#08060100","#100e0bea",887,1722)
+   txt("TROVA",cx,1220,125,"d",white)
+   txt("L’ERRORE.",cx,1410,173,"d",yellow,841)
+  }else if(t<3.25){
+   const u=t-1.625
+   shot(1,1.18-.092*u,.48,.56)
+   shade("#060e0e00","#031e1af5",886,1710)
+   txt("HAI SOLO",cx,1215,105,"d",white)
+   txt("3 SECONDI.",cx,1395,165,"d",yellow)
+   flash(u,.22)
+  }else if(t<8.125){
+   compare(t,t>=6.25);flash(t-6.25,.42)
+  }else if(t<10){
+   const u=t-8.125
+   shot(0,1.36-.092*u,.22,.85)
+   shade("#1e0a0200","#120800ea",845,1680)
+   txt("SE SFUMI IL TRUCCO",cx,1273,92,"d",white,833)
+   txt("SUL COLLO…",cx,1422,135,"d",yellow,839)
+  }else if(t<12.5){
+   const u=t-10
+   shot(2,1.09+.035*u,.70,.97)
+   shade("#08030000","#130800ed",1100,1630)
+   txt("PERCHÉ TOGLIERLO",cx,1320,97,"d",white,832)
+   txt("SOLO DAL VISO?",cx,1455,117,"d",yellow,837)
+   flash(u,.26)
   }else{
-   const u=t-11.875
-   stage(u,.95+.024*u,510,1315,858)
-   txt("HL/Skin",cx,320,99,"e",dark)
-   txt("Scrivimi GEL in DM",cx,1415,85,"b",dark,835)
-   txt("Ti mando la scheda del detergente.",cx,1508,46,"r",dark,838)
-   flash(u,.58)
+   const u=t-12.5
+   stage(u,1.022+.033*u,510,1310,803)
+   txt("HL/Skin",cx,315,110,"b",dark)
+   txt("Gel Detergente Levigante",cx,415,56,"r",dark,824)
+   txt("VISO E COLLO.",cx,1451,102,"d",dark)
+   flash(u,.38)
   }
-  label(t,t>=3.75&&t<6.25||t>=11.875)
  }
  function sportFilm(t){
   if(t<1.5){
@@ -253,26 +293,45 @@ export function film(ctx,sku,photos,set,pack,brand="Rida Carola",name=""){
    txt("HYDRATE",cx,344,135,"d",white,840)
    txt("GUSTO ARANCIA",cx,451,40,"b",orange,820,"center",7)
    shade("#02000000","#060403c2",1200,1640)
-   txt("SCRIVIMI SHAKER",cx,1390,107,"d",white,842)
-   txt("in DM per la scheda italiana",cx,1470,51,"b",white,845)
+   txt("1 BUSTINA",cx,1390,98,"d",white,842)
+   txt("500 ml di acqua",cx,1480,64,"b",white,845)
    txt("Integratore alimentare per adulti",cx,1550,36,"r",white,850)
    flash(u)
   }
-  label(t)
  }
  function still(t){
-  const end=t>=(sport?11:11.875)
-  const middle=t>4.5&&!end, scene=t<4.5?0:middle?1:2
-  stage(t,(middle?1.12:1)+.035*Math.cos(t*1.6),cx,1305,sport?685:795)
-  label(t,!sport)
-  const color=sport?white:dark
-  txt(scene===0?extraShots[sku][0]:name,cx,343,75,sport?"d":"e",color,840)
-  txt(end?"Chiedimi la scheda":middle?extraShots[sku][1]:name,cx,1395,81,"b",color,830)
-  txt(end?"Scrivimi "+extraShots[sku][2]+" in DM":middle?"":"Leggi con me.",cx,1500,65,"r",color,830)
+  const [detail,question,result,why]=extraShots[sku],ink=sport?white:dark
+  const start=sport?3:3.25,reveal=start+3,last=sport?11:12.5
+  const guessing=t>=start&&t<reveal,answer=t>=reveal&&t<last
+  stage(t,(answer?1.09:1)+.045*Math.cos(t*1.6),cx,1275,sport?625:725)
+  if(sport)shade("#04020000","#080401ee",1220,1450)
+  if(guessing){
+   countdown(t-start,cx,351,106)
+   txt(detail,cx,1385,72,"b",ink,838)
+   txt(question,cx,1480,67,"b",ink,833)
+  }else if(answer){
+   txt(result,cx,354,128,"d",ink,803)
+   txt(why,cx,1420,64,"b",ink,833);flash(t-reveal,.51)
+  }else if(t<start){
+   txt("HAI 3 SECONDI",cx,350,112,"d",ink,823)
+   txt(detail,cx,1390,75,"b",ink,840)
+   txt(question,cx,1492,65,"b",ink,838)
+  }else{
+   const shortTitle={"1466":"CR7 Drive · Barattolo","1467":"CR7 Drive · Bustine","402K":"H24 Prolong Energy Gel","508K":"HL/Skin · Siero","514K":"HL/Skin · Lozione","538K":"HL/Skin · Crema giorno"}
+   txt(shortTitle[sku]||name,cx,368,73,"b",ink,845)
+   txt(result,cx,1420,94,"d",ink,834)
+   flash(t-last,.4)
+  }
  }
- return t=>{
+ return (t,promo=false)=>{
   ctx.save();ctx.scale(ctx.canvas.width/W,ctx.canvas.height/H)
   if(hero){if(sport)sportFilm(t);else skin(t)}else still(t)
+  // Optional commercial export. The clean master never draws a byline.
+  if(promo&&t<3){
+   rect("#0a100ff2",77,160,346,75)
+   txt("ADV · Herbalife",250,198,41,"b",white,318)
+  }
   ctx.restore()
  }
 }
+
