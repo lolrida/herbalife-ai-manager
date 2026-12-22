@@ -70,7 +70,7 @@ for(const [label,prompt] of [["Piano di oggi","Preparami un piano operativo per 
 const privacy=el("small","Non inserire nomi, email, numeri di telefono o dati sanitari dei clienti. Se attivato, il modello esterno riceve la domanda e indicatori aggregati.");
 add(c,suggestions,out,q,send,notice,actionBox,privacy);return c}
 
-let renderVersion=0;async function render(){const version=++renderVersion;root.replaceChildren(el("div","Caricamento…","loading"));try{const tables=["profiles","goals","agent_sessions","agent_messages",...Object.keys(schemas)];const vals=await Promise.all(tables.map(t=>db(t)));if(version!==renderVersion||!session)return;cache=Object.fromEntries(tables.map((t,i)=>[t,vals[i]]));const m=metrics();nav.replaceChildren(...modules.map(navButton));root.replaceChildren(pageHead());retailView();if(page==="Dashboard"||page==="Statistiche"){add(root,tracker(m),cards([["Clienti",m.clients],["Team",m.team],["Ricavi",money(m.revenue)],["Risultato stimato",money(m.profit)],["Ordini pagati",m.paid],["Spese",money(m.expenses)]]));if(page==="Dashboard")add(root,overviewColumns(dailyOverview(),followups()),monthChart(),coach(m));else add(root,monthChart(),overviewColumns(weeklyPlan(m),funnel()),el("p","Risultato stimato prima delle imposte; i resi parziali e i tributi non sono ancora modellati."))}if(page==="Supervisore"){add(root,tracker(m),goalSettings(m),weeklyPlan(m),volumeImport(),editor("volume_entries","Registro PV",cache.volume_entries))}if(page==="CRM")add(root,followups(),editor("contacts","Clienti e contatti",cache.contacts),editor("activities","Conversazioni e obiezioni",cache.activities));if(page==="Team")root.append(editor("team_members","Distributori",cache.team_members));if(page==="Calendario"){root.append(calendarTools());add(root,editor("events","Appuntamenti",cache.events),editor("tasks","Attività",cache.tasks));root.append(el("p","Esporta gli eventi in formato ICS per importarli in Calendario Apple. Sincronizzazione diretta non attiva."))}if(page==="Contabilità"){for(const [t,n] of [["products","Catalogo"],["orders","Ordini"],["order_items","Righe ordine"],["expenses","Spese"]])root.append(editor(t,n,cache[t]))}if(page==="Sales AI")root.append(overviewColumns(coach(m),conversationHistory()))}catch(e){if(version!==renderVersion||!session)return;root.replaceChildren();error(e);root.append(button("Riprova",render))}}
+let renderVersion=0;async function render(){const version=++renderVersion;root.replaceChildren(el("div","Caricamento…","loading"));try{const tables=["profiles","goals","agent_sessions","agent_messages",...Object.keys(schemas)];const vals=await Promise.all(tables.map(t=>db(t)));if(version!==renderVersion||!session)return;cache=Object.fromEntries(tables.map((t,i)=>[t,vals[i]]));const m=metrics();nav.replaceChildren(...modules.map(navButton));root.replaceChildren(pageHead());catalogue();retailView();if(page==="Dashboard"||page==="Statistiche"){add(root,tracker(m),cards([["Clienti",m.clients],["Team",m.team],["Ricavi",money(m.revenue)],["Risultato stimato",money(m.profit)],["Ordini pagati",m.paid],["Spese",money(m.expenses)]]));if(page==="Dashboard")add(root,overviewColumns(dailyOverview(),followups()),monthChart(),coach(m));else add(root,monthChart(),overviewColumns(weeklyPlan(m),funnel()),el("p","Risultato stimato prima delle imposte; i resi parziali e i tributi non sono ancora modellati."))}if(page==="Supervisore"){add(root,tracker(m),goalSettings(m),weeklyPlan(m),volumeImport(),editor("volume_entries","Registro PV",cache.volume_entries))}if(page==="CRM")add(root,followups(),editor("contacts","Clienti e contatti",cache.contacts),editor("activities","Conversazioni e obiezioni",cache.activities));if(page==="Team")root.append(editor("team_members","Distributori",cache.team_members));if(page==="Calendario"){root.append(calendarTools());add(root,editor("events","Appuntamenti",cache.events),editor("tasks","Attività",cache.tasks));root.append(el("p","Esporta gli eventi in formato ICS per importarli in Calendario Apple. Sincronizzazione diretta non attiva."))}if(page==="Contabilità"){for(const [t,n] of [["products","Catalogo"],["orders","Ordini"],["order_items","Righe ordine"],["expenses","Spese"]])root.append(editor(t,n,cache[t]))}if(page==="Sales AI")root.append(overviewColumns(coach(m),conversationHistory()))}catch(e){if(version!==renderVersion||!session)return;root.replaceChildren();error(e);root.append(button("Riprova",render))}}
 
 
 function overviewColumns(...items){const wrap=el("div",undefined,"overview-columns");wrap.append(...items);return wrap}
@@ -143,6 +143,120 @@ function retailView(){
 
  for(const x of d.rc_tests)b.append(el("p",x.title+" · A "+ratio(x.ya||0,x.na)+" · B "+ratio(x.yb||0,x.nb)+" · Verificare numerosità e incertezza"))
  b.append(link)}
+}
+
+
+// Catalog data comes exclusively from the signed-in workspace.
+function unitEstimate(p,rate){
+ const price=Math.round(Number(p.price)*100),base=Math.round(Number(p.discount_base)*100)
+ const saving=Math.round(base*rate/100)
+ return {price,base,saving,cost:price-saving}
+}
+const campaigns=[
+ ["511K","ROUTINE","La zip ha dato le dimissioni.","Una notte fuori. Otto flaconi. E lo spazzolino è ancora sul letto."],
+ ["1433","SHAKER","Lo shaker al colloquio.","Un mio difetto? Mi agito facilmente."],
+ ["508K","SIERO","Il mio bagno ha un portiere.","Altri flaconi? Solo su prenotazione."],
+ ["1466","SPORT","Ho fatto diecimila passi.","Novemila per ritrovare le chiavi dello spogliatoio."],
+ ["514K","MANI","Crema per le mani cercasi.","Ultima posizione nota? Una delle mie sette borse."],
+ ["1467","BORSA","La borsa da palestra mi ha scritto.","Ci vediamo oggi o rinnovo il parcheggio?"],
+ ["538K","GIORNO","La sveglia ha suonato tre volte.","Io e il cuscino trattiamo ancora per altri cinque minuti."],
+ ["402K","FRAGOLA","Le scarpe hanno aperto una chat.","Si chiama «Quando usciamo?»"]
+]
+function catalogue(){
+ const products=cache.products.filter(p=>p.discount_base!=null).sort((a,b)=>a.name.localeCompare(b.name,'it'))
+ if(!products.length)return
+ if(page==="Dashboard"||page==="Contabilità"){
+  root.append(button("Listino · Margini e Reel",()=>{page="Listino";render();window.scrollTo(0,0)},"primary"));return
+ }
+ if(page!=="Listino")return
+ const rate=Number(cache.profiles[0]?.discount??35)
+ const panel=el("section",undefined,"card"),q=el("input"),mode=el("select"),qty=el("input"),list=el("div"),summary=el("p")
+ q.placeholder="Cerca prodotto o codice";q.setAttribute("aria-label",q.placeholder)
+ qty.type="number";qty.min="1";qty.max="999";qty.value="1";qty.setAttribute("aria-label","Pezzi per articolo")
+ for(const label of ["Nome","Margine decrescente","Senza sconto","Prodotti social"])mode.add(new Option(label,label))
+ mode.setAttribute("aria-label","Ordine e filtri")
+ const euros=c=>money(c/100)
+ const view=()=>{
+  const units=Number(qty.value)
+  if(!qty.checkValidity()||!units){list.replaceChildren();summary.textContent="Indica da 1 a 999 pezzi interi.";return}
+  let rows=products.filter(p=>(p.sku+" "+p.name).toLowerCase().includes(q.value.toLowerCase().trim())).map(p=>({p,...unitEstimate(p,rate)}))
+  if(mode.selectedIndex===1)rows.sort((a,b)=>b.saving-a.saving)
+  if(mode.selectedIndex===2)rows=rows.filter(x=>!x.base)
+  if(mode.selectedIndex===3)rows=rows.filter(x=>campaigns.some(c=>c[0]===x.p.sku))
+  summary.textContent=rows.length+" articoli · importi per "+units+" pz di ciascun articolo"
+  const table=el("table");table.style.cssText="min-width:760px;width:100%;text-align:left;border-spacing:10px"
+  const tr=el("tr")
+  for(const name of ["Codice","Articolo","Listino","Base","Costo stimato","Margine teorico","% su listino"])tr.append(el("th",name))
+  table.append(tr)
+  for(const {p,price,base,saving,cost} of rows){
+   const line=el("tr")
+   for(const v of [p.sku,p.name,euros(price*units),euros(base*units),euros(cost*units),euros(saving*units),price?(100*saving/price).toFixed(1)+"%":"—"])line.append(el("td",v))
+   line.cells[5].style.fontWeight="bold";table.append(line)
+  }
+  list.replaceChildren(table)
+ }
+ list.style.cssText="overflow:auto;max-height:58vh";panel.style.minWidth="0"
+ add(panel,el("h2","Listino privato · "+rate+"%"),el("p","Simulazione con vendita al listino. Margine teorico = base × sconto, arrotondato per unità. Costo stimato = listino meno sconto. Prima di rettifiche fiscali, logistica, spese e sconti al cliente. Per gli ordini usa il costo effettivo in fattura."),q,mode,el("label","Pezzi per articolo"),qty,summary,list)
+ q.oninput=mode.onchange=qty.oninput=view;view();root.append(panel)
+ const pool=campaigns.filter(c=>products.some(p=>p.active&&p.sku===c[0]))
+ if(!pool.length)return
+ const area=el("section",undefined,"card"),select=el("select"),copy=el("textarea"),stage=el("canvas"),status=el("p")
+ const product=c=>products.find(p=>p.sku===c[0])
+ for(const c of pool)select.add(new Option(product(c).name,c[0]))
+ select.selectedIndex=Math.abs(Math.floor(Date.parse(today())/86400000)-Math.floor(Date.UTC(2026,11,22)/86400000))%pool.length
+ select.setAttribute("aria-label","Prodotto del Reel");copy.rows=8;copy.readOnly=true;copy.setAttribute("aria-label","Post del giorno")
+ stage.width=720;stage.height=1280;stage.style.cssText="width:100%;max-width:290px;border-radius:20px;display:block;margin:12px auto"
+ const ctx=stage.getContext("2d")
+ let start=0,rec,stream
+ function update(){
+  const c=pool[select.selectedIndex]
+  copy.value="Pubblicità · Rida Carola, Distributore Indipendente Herbalife\n\n"+c[2]+" 😅\n"+c[3]+"\n\nVuoi conoscere "+product(c).name+"? Scrivimi "+c[1]+" in DM per la scheda italiana.\n\n#Firenze #Herbalife"
+  status.textContent="Bozza del giorno · verifica la scheda prima di pubblicare.";start=performance.now()
+ }
+ function paint(t){
+  const c=pool[select.selectedIndex],blue=campaigns.indexOf(c)%2
+  ctx.fillStyle=blue?"#bce3ff":"#ffdcbe";ctx.fillRect(0,0,720,1280);ctx.textAlign="center"
+  const ink="#142e40"
+  function words(text,y,size,color=ink){
+   ctx.font="bold "+size+"px sans-serif";ctx.fillStyle=color
+   const lines=[""]
+   for(const word of text.split(" ")){
+    if(ctx.measureText(lines.at(-1)+" "+word).width>540)lines.push("")
+    lines[lines.length-1]+=" "+word
+   }
+   lines.forEach((s,i)=>ctx.fillText(s.trim(),338,y+(i-(lines.length-1)/2)*size*1.17,548))
+  }
+  words("PUBBLICITÀ   /   RIDA CAROLA   /   FIRENZE",166,22)
+  words(t<3.6?c[2]:t<8?c[3]:product(c).name,352,45)
+  ctx.save();ctx.translate(338+24*Math.sin(t*3),656+26*Math.cos(t*5));ctx.rotate(Math.sin(t*5)*(t>3.6&&t<8?.23:.07))
+  ctx.strokeStyle=ink;ctx.lineWidth=9;ctx.lineCap="round"
+  function stroke(x,y,a,b){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke()}
+  for(const dir of [-1,1]){stroke(dir*52,104,dir*68,170);stroke(dir*68,170,dir*102,170);stroke(dir*90,0,dir*171,60*Math.sin(t*6+dir))}
+  function rect(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();ctx.stroke()}
+  rect(-104,-111,208,230,38,blue?"#fffcef":"#fff7fb");rect(-113,-146,226,57,20,blue?"#7a8cff":"#ff8065")
+  for(const x of [-43,43]){ctx.fillStyle=ink;ctx.beginPath();ctx.ellipse(x,-20,12,t%2.8<.16?2:23,0,0,7);ctx.fill()}
+  ctx.beginPath();ctx.arc(0,23,36,0,Math.PI);ctx.stroke();ctx.restore()
+  words("Scrivimi "+c[1]+" in DM",955,38);words("Distributore Indipendente Herbalife",1036,24)
+ }
+ function loop(now){if(!stage.isConnected){if(rec?.state==="recording")rec.stop();return}paint(((now-start)/1000)%13);requestAnimationFrame(loop)}
+ const save=button("Esporta Reel · 13 s",()=>{
+  try{
+   const type=["video/mp4","video/webm;codecs=vp8","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))
+   if(!type)throw Error()
+   stream=stage.captureStream(25);rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:4000000})
+   const chunks=[];rec.ondataavailable=e=>chunks.push(e.data)
+   rec.onstop=()=>{
+    stream.getTracks().forEach(x=>x.stop());save.disabled=select.disabled=false
+    if(!stage.isConnected||!chunks.some(x=>x.size)){status.textContent="Esportazione interrotta";return}
+    const a=el("a");a.href=URL.createObjectURL(new Blob(chunks,{type}));a.download="Reel-"+select.value+(type.includes("mp4")?".mp4":".webm");a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);status.textContent="Video generato · controlla il download."
+   }
+   start=performance.now();paint(0);rec.start();select.disabled=save.disabled=true;status.textContent="Registrazione in corso, lascia aperta questa pagina."
+   const current=rec;setTimeout(()=>{if(current.state==="recording")current.stop()},13000)
+  }catch{stream?.getTracks().forEach(x=>x.stop());status.textContent="Registrazione non disponibile in questo browser."}
+ })
+ select.onchange=update;update()
+ add(area,el("h2","Post e Reel del giorno"),select,copy,button("Copia post",async()=>{try{await navigator.clipboard.writeText(copy.value);status.textContent="Testo copiato"}catch{copy.select();status.textContent="Copia il testo selezionato"}}),stage,save,status)
+ root.append(area);requestAnimationFrame(loop)
 }
 
 const recovery=recoveryUI({root,base:BASE,key:KEY,login,clear:()=>{++sessionEpoch;session=null;cache={};store.clear()}})
