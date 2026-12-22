@@ -1,3 +1,4 @@
+import {kinds,extract,fromBackup,writeRegister} from "/registers.js";
 import {fold,priorities,answerLocal} from "/client-guide.js";
 import {film,score,extraShots,isSport} from "/film.js";
 import {recoveryState,recoveryUI} from "/recovery.js";
@@ -18,11 +19,11 @@ if(!r.ok){const current=store.read();if(current&&current.refresh_token!==token){
 const next=await r.json();if(epoch!==sessionEpoch||!session)throw Error("Sessione chiusa.");session=store.write(next);
 };refreshPending=(navigator.locks?navigator.locks.request("hm-auth-refresh",refresh):refresh()).finally(()=>refreshPending=null);}
 return refreshPending;
-} async function request(path,method="GET",body,auth=true){if(auth&&session?.expires_at&&session.expires_at*1000<Date.now()+60000)await refreshSession();const headers={apikey:KEY,...(auth&&session?{Authorization:"Bearer "+session.access_token}:{}),"Content-Type":"application/json",Prefer:"return=representation"};const r=await fetch(BASE+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});const t=await r.text();let j;try{j=JSON.parse(t)}catch{j=t}if(!r.ok)throw Object.assign(Error(j?.msg||j?.message||j?.error_description||"Errore "+r.status),{status:r.status});return j}
+} async function request(path,method="GET",body,auth=true,prefer="return=representation"){if(auth&&session?.expires_at&&session.expires_at*1000<Date.now()+60000)await refreshSession();const headers={apikey:KEY,...(auth&&session?{Authorization:"Bearer "+session.access_token}:{}),"Content-Type":"application/json",Prefer:prefer};const r=await fetch(BASE+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});const t=await r.text();let j;try{j=JSON.parse(t)}catch{j=t}if(!r.ok)throw Object.assign(Error(j?.msg||j?.message||j?.error_description||"Errore "+r.status),{status:r.status});return j}
 async function remote(t,method="GET",body,id){if(method==="GET"&&!id){let rows=[],offset=0;while(true){const batch=await request("/rest/v1/"+t+"?select=*&order=created_at.desc,id.desc&limit=100&offset="+offset);rows.push(...batch);if(batch.length<100)return rows;offset+=batch.length;if(offset>=10000)throw Error("Limite locale di 10.000 record: esportazione o archiviazione necessaria.");}}return request("/rest/v1/"+t+(id?"?id=eq."+encodeURIComponent(id):""),method,body)}
 function error(e,p=root){p.append(el("p",e.message||String(e),"error"))}
 function login(){nav.hidden=true;logout.hidden=true;root.replaceChildren();let wrap=el("section",undefined,"login");add(wrap,el("div","H","login-mark"),el("h1","Bentornato"),el("p","Accedi per gestire clienti, appuntamenti e ordini. La sessione resta attiva fino alla disconnessione."));const f=el("form");let email=el("input"),pass=el("input");email.type="email";email.required=true;email.autocomplete="username";pass.type="password";pass.required=true;pass.autocomplete="current-password";const submit=el("button","Accedi","primary");submit.type="submit";email.id="login-email";pass.id="login-password";const le=el("label","Email"),lp=el("label","Password");le.htmlFor=email.id;lp.htmlFor=pass.id;add(f,le,email,lp,pass,submit);f.onsubmit=async e=>{e.preventDefault();submit.disabled=true;try{session=await request("/auth/v1/token?grant_type=password","POST",{email:email.value,password:pass.value},false);session=store.write(session);await boot()}catch(e){error(e,f)}finally{submit.disabled=false}};add(wrap,f,button("Password dimenticata?",()=>recovery.request(email.value)));root.append(wrap)}
-let localOwner;async function boot(){try{localOwner=(await request("/auth/v1/user")).id;nav.hidden=false;logout.hidden=false;const p=await db("profiles");if(!p.length)await db("profiles","POST",{});const g=await db("goals");if(!g.length)await db("goals","POST",{});await render()}catch(e){if(e.authExpired||e.status===401||e.status===403){++sessionEpoch;session=null;store.clear();login();error(e)}else{root.replaceChildren(el("h1","Connessione non disponibile"));error(e);root.append(button("Riprova",boot,"primary"));logout.hidden=false;}}}
+let localOwner;async function boot(){try{localOwner=(await request("/auth/v1/user")).id;nav.hidden=false;logout.hidden=false;const p=await db("profiles");if(!p.length)await db("profiles","POST",{});const g=await db("goals");if(!g.length)await db("goals","POST",{});await migrateRegisters();await render()}catch(e){if(e.authExpired||e.status===401||e.status===403){++sessionEpoch;session=null;store.clear();login();error(e)}else{root.replaceChildren(el("h1","Connessione non disponibile"));error(e);root.append(button("Riprova",boot,"primary"));logout.hidden=false;}}}
 logout.onclick=async()=>{logout.disabled=true;++renderVersion;++sessionEpoch;const token=store.read()?.access_token||session?.access_token;session=null;cache={};store.clear();page="Dashboard";logout.disabled=false;login();if(token)try{await fetch(BASE+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+token}})}catch{}};
 const modules=["CRM","Dashboard","Calendario","Sales AI","Contabilità","Team","Supervisore","Statistiche"];
 
@@ -170,7 +171,7 @@ for(const [label,prompt] of [["Priorità clienti","Chi devo ricontrollare oggi?"
 const privacy=el("small","Non inserire nomi, email, numeri di telefono o dati sanitari dei clienti. Se attivato, il modello esterno riceve la domanda e indicatori aggregati.");
 add(c,suggestions,out,q,send,notice,actionBox,privacy);return c}
 
-let renderVersion=0;async function render(){const version=++renderVersion;root.replaceChildren(el("div","Caricamento…","loading"));try{const tables=["profiles","goals","agent_sessions","agent_messages",...Object.keys(schemas)];const vals=await Promise.all(tables.map(t=>db(t)));if(version!==renderVersion||!session)return;cache=Object.fromEntries(tables.map((t,i)=>[t,vals[i]]));const m=metrics();renderMenu();root.replaceChildren(pageHead());if(page==="CRM"){clients();return}catalogue();retailView();if(page==="Dashboard"||page==="Statistiche"){add(root,tracker(m),cards([["Clienti",m.clients],["Team",m.team],["Ricavi",money(m.revenue)],["Risultato stimato",money(m.profit)],["Ordini pagati",m.paid],["Spese",money(m.expenses)]]));if(page==="Dashboard")add(root,overviewColumns(dailyOverview(),followups()),monthChart(),coach(m));else add(root,monthChart(),overviewColumns(weeklyPlan(m),funnel()),el("p","Risultato stimato prima delle imposte; i resi parziali e i tributi non sono ancora modellati."))}if(page==="Supervisore"){add(root,tracker(m),goalSettings(m),weeklyPlan(m),volumeImport(),editor("volume_entries","Registro PV",cache.volume_entries))}if(page==="Team")root.append(editor("team_members","Distributori",cache.team_members));if(page==="Calendario"){root.append(calendarTools());add(root,editor("events","Appuntamenti",cache.events),editor("tasks","Attività",cache.tasks));root.append(el("p","Esporta gli eventi in formato ICS per importarli in Calendario Apple. Sincronizzazione diretta non attiva."))}if(page==="Contabilità"){for(const [t,n] of [["products","Catalogo"],["orders","Ordini"],["order_items","Righe ordine"],["expenses","Spese"]])root.append(editor(t,n,cache[t]))}if(page==="Sales AI")root.append(overviewColumns(coach(m),conversationHistory()))}catch(e){if(version!==renderVersion||!session)return;root.replaceChildren();error(e);root.append(button("Riprova",render))}}
+let renderVersion=0;async function render(){const version=++renderVersion;root.replaceChildren(el("div","Caricamento…","loading"));try{const tables=["profiles","goals","agent_sessions","agent_messages","retail_records",...Object.keys(schemas).filter(t=>!kinds.includes(t))];const vals=await Promise.all(tables.map(t=>db(t)));if(version!==renderVersion||!session)return;cache=Object.fromEntries(tables.map((t,i)=>[t,vals[i]]));Object.assign(cache,extract(cache.retail_records));delete cache.retail_records;const m=metrics();renderMenu();root.replaceChildren(pageHead());if(page==="CRM"){clients();return}catalogue();retailView();if(page==="Dashboard"||page==="Statistiche"){add(root,tracker(m),cards([["Clienti",m.clients],["Team",m.team],["Ricavi",money(m.revenue)],["Risultato stimato",money(m.profit)],["Ordini pagati",m.paid],["Spese",money(m.expenses)]]));if(page==="Dashboard")add(root,overviewColumns(dailyOverview(),followups()),monthChart(),coach(m));else add(root,monthChart(),overviewColumns(weeklyPlan(m),funnel()),el("p","Risultato stimato prima delle imposte; i resi parziali e i tributi non sono ancora modellati."))}if(page==="Supervisore"){add(root,tracker(m),goalSettings(m),weeklyPlan(m),volumeImport(),editor("volume_entries","Registro PV",cache.volume_entries))}if(page==="Team")root.append(editor("team_members","Distributori",cache.team_members));if(page==="Calendario"){root.append(calendarTools());add(root,editor("events","Appuntamenti",cache.events),editor("tasks","Attività",cache.tasks));root.append(el("p","Esporta gli eventi in formato ICS per importarli in Calendario Apple. Sincronizzazione diretta non attiva."))}if(page==="Contabilità"){for(const [t,n] of [["products","Catalogo"],["orders","Ordini"],["order_items","Righe ordine"],["expenses","Spese"]])root.append(editor(t,n,cache[t]))}if(page==="Sales AI")root.append(overviewColumns(coach(m),conversationHistory()))}catch(e){if(version!==renderVersion||!session)return;root.replaceChildren();error(e);root.append(button("Riprova",render))}}
 
 
 function overviewColumns(...items){const wrap=el("div",undefined,"overview-columns");wrap.append(...items);return wrap}
@@ -196,12 +197,26 @@ async function db(t,method="GET",body,id){
  if(method==="GET"&&t==="contacts")return a.map(unpack)
  if(method==="GET"&&t==="orders")return a.map(o=>({...o,channel:parse(o).channel,content_ref:parse(o).content_ref}))
  return a}
- const key=localKey(),data=JSON.parse(localStorage.getItem(key)||"{}"),rows=data[t]||[]
- if(method==="GET")return rows
- if(method==="POST")rows.unshift({...body,id:crypto.randomUUID()})
- if(method==="PATCH")Object.assign(rows.find(r=>r.id===id),body)
- data[t]=method==="DELETE"?rows.filter(r=>r.id!==id):rows
- localStorage.setItem(key,JSON.stringify(data));return data[t]}
+ return writeRegister(request,t,method,body,id)
+}
+let migrationNote=""
+async function importRegisters(rows){
+ if(!rows.length)return 0
+ const created=await request("/rest/v1/retail_records?on_conflict=user_id,id","POST",rows,true,"resolution=ignore-duplicates,return=representation")
+ return created.length
+}
+async function migrateRegisters(){
+ migrationNote=""
+ try{
+  const key=localKey(),marker=key+".copied",raw=localStorage.getItem(key)
+  if(!raw||localStorage.getItem(marker)==="1")return
+  const rows=fromBackup(JSON.parse(raw),schemas)
+  if(!rows.length)return
+  const count=await importRegisters(rows)
+  localStorage.setItem(marker,"1")
+  migrationNote=count+" righe importate. Copia originale conservata su questo dispositivo."
+ }catch{migrationNote="Importazione automatica non riuscita. I registri originali restano sul dispositivo."}
+}
 function retailView(){
  const d=cache,day=today(),r=report(d,day),month=day.slice(0,7),len=new Date(+day.slice(0,4),+day.slice(5,7),0).getDate()
  const box=(title,desc)=>{let b=el("section",undefined,"card");add(b,el("h2",title),el("p",desc));root.append(b);return b}
@@ -221,11 +236,21 @@ function retailView(){
  root.append(cards([["Vendite",money(r.sales)],["Rimborsi parziali",money(r.refund)],["Ricavi netti",money(r.net)],["Costo venduto",money(r.cost)],["Margine lordo",money(r.gross)],["Costi variabili diretti",money(r.variable)],["Contributo medio",r.n?money(r.avg):"N/D"],["Utile",money(r.profit)],["Cassa registrata",money(r.cash)]]))
  const b=box("Margine lordo per voce","Prima di spese e rimborsi parziali. Non sommare raggruppamenti diversi.")
  for(const [k,v] of [...r.groups].sort((a,b)=>b[1]-a[1]))b.append(el("p",k+" · "+money(v)))
- const s=box("Registri locali","Solo su questo browser. Cassa manuale, separata dall’utile. Carica anche la giacenza iniziale. Le righe pagate scaricano automaticamente i pezzi. Valore indicativo al costo corrente.")
+ const s=box("Registri sincronizzati","Salvati su Supabase. Cassa manuale, separata dall’utile. Carica anche la giacenza iniziale. Le righe pagate scaricano automaticamente i pezzi. Valore indicativo al costo corrente.")
  for(const [n,q,v] of r.stock)s.append(el("p",n+" · "+q+" pezzi · "+(q<0?"Controlla i carichi":money(v))))
- s.append(button("Backup JSON locale",()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([localStorage.getItem(localKey())||"{}"],{type:"application/json"}));a.download="Registri-"+day+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}))
- const f=el("input");f.type="file";f.accept=".json";add(s,el("label","Ripristina registri da backup personale"),f)
- f.onchange=async()=>{try{const data=JSON.parse(await f.files[0].text());if(!data||Array.isArray(data)||typeof data!=="object"||!Object.entries(data).every(([k,v])=>k.startsWith("rc_")&&schemas[k]&&Array.isArray(v)&&v.every(x=>typeof x?.id==="string"&&Object.values(x).every(a=>a===null||["string","number","boolean"].includes(typeof a)))))throw Error("Backup non valido");if(confirm("Sostituire i registri locali con il backup?")){localStorage.setItem(localKey(),JSON.stringify(data));render()}}catch(e){error(e,s)}}
+ if(migrationNote)s.append(el("p",migrationNote))
+ s.append(button("Esporta registri JSON",()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.fromEntries(kinds.map(t=>[t,d[t]])))],{type:"application/json"}));a.download="Registri-"+day+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}))
+ const f=el("input");f.type="file";f.accept=".json";add(s,el("label","Importa le righe mancanti da un backup personale"),f)
+ f.onchange=async()=>{try{
+  if(!f.files.length)return
+  const rows=fromBackup(JSON.parse(await f.files[0].text()),schemas)
+  if(!rows.length)throw Error("Non ci sono righe da importare.")
+  if(confirm("Aggiungere le righe mancanti su Supabase? Le righe esistenti verranno mantenute.")){
+   const count=await importRegisters(rows)
+   migrationNote=count+" nuove righe importate su "+rows.length+"."
+   await render()
+  }
+ }catch(e){error(e,s)}}
  for(const [t,n] of (page==="Contabilità"?[["rc_stock","Magazzino"],["rc_cash","Cassa"],["rc_kb","Schede ufficiali"]]:[["rc_content","Rendimento social"],["rc_tests","Esperimenti A/B"]]))root.append(editor(t,n,d[t]))
  }
  if(page==="Statistiche"){
