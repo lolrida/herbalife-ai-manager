@@ -37,15 +37,23 @@ export function priorities(d,day){
 export function answerLocal(question,d,day){
  const q=fold(question),terms=q.split(' '),rows=priorities(d,day)
  if(!q)return
- if(/\b(prezzo|prezzi|costa|margine|margini|guadagno|guadagnerei|listino|costo|pv|prodotto)\b/.test(q)||d.products.some(p=>fold(p.sku)===q)){
-  const tokens=terms.filter(t=>t.length>=3&&!['quanto','guadagno','guadagnerei','costo','prezzo','prezzi','listino','vendita','del','della','per','con','sul','sulla','prodotto','margine','margini','costa','qual','quale','sono','come'].includes(t))
-  const candidates=d.products.filter(p=>p.active!==false&&p.discount_base!=null)
-  const exact=candidates.filter(p=>terms.includes(fold(p.sku)))
-  const selection=exact.length?exact:candidates.filter(p=>tokens.length&&tokens.every(t=>fold(p.name).includes(t)))
-  if(selection.length){
-   const rate=Number(d.profiles[0]?.discount??35)
-   return selection.slice(0,5).map(p=>p.sku+' · '+p.name+'\nListino '+euro(Number(p.price))+' · '+Number(p.pv).toLocaleString('it-IT')+' PV · sconto teorico '+euro(Math.round(p.discount_base*rate)/100)).join('\n\n')+'\n\nStima al '+rate+'% sulla base sconto, prima di spese e rettifiche. '+(selection.length>5?'Specifica il codice per limitare i risultati.':'')
+ const candidates=d.products.filter(p=>p.active!==false&&p.discount_base!=null)
+ const rate=Number(d.profiles[0]?.discount??35)
+ const margin=p=>Math.round(Number(p.discount_base)*rate)
+ const top=/margini? (piu alti|maggiori)|margine (piu alto|migliore|maggiore)|rende di piu|guadagno di piu|confronta margini/.test(q)
+ const exact=candidates.filter(p=>p.sku&&terms.includes(fold(p.sku)))
+ const tokens=terms.filter(t=>t.length>=3&&!['quanto','guadagno','guadagnerei','costo','prezzo','prezzi','listino','vendita','del','della','per','con','sul','sulla','prodotto','margine','margini','costa','qual','quale','sono','come','pezzi','confezioni','unita','flaconi','vendo','vendendo','due','tre','euro','mostrami','codice'].includes(t))
+ const byName=candidates.filter(p=>tokens.length&&tokens.every(t=>fold(p.name).includes(t)))
+ const selection=exact.length?exact:top?[...candidates].sort((a,b)=>margin(b)-margin(a)).slice(0,5):byName
+ if(selection.length&&(top||exact.length||/\b(prezzo|prezzi|costa|margine|margini|guadagno|guadagnerei|listino|costo|pv|prodotto)\b/.test(q)||tokens.length===terms.length)){
+  const amount=q.match(/\b(\d{1,3}) (?:pezzi|confezioni|unita|flaconi|bustine)\b/)?.[1]
+  const qty=Number(amount||1)
+  if(!qty)return 'Indica almeno un pezzo.'
+  const line=p=>{
+   const discount=margin(p),price=Math.round(Number(p.price)*100)
+   return p.sku+' · '+p.name+'\nListino '+euro(price/100)+' · '+Number(p.pv).toLocaleString('it-IT')+' PV · sconto teorico '+euro(discount/100)+'\nCosto stimato '+euro((price-discount)/100)+(qty>1?'\n'+qty+' pezzi al listino · totale '+euro(qty*price/100)+' · margine teorico '+euro(qty*discount/100):'')
   }
+  return (top&&!exact.length?'Margini per pezzo in ordine decrescente\n\n':'')+selection.slice(0,5).map(line).join('\n\n')+'\n\nStima al '+rate+'% sulla base sconto, prima di spese e rettifiche. '+(selection.length>5?'Specifica il codice per limitare i risultati.':'')
  }
  const named=rows.filter(({c})=>fold(c.name).split(' ').some(x=>x.length>2&&terms.includes(x)))
  if(named.length===1){
@@ -53,6 +61,7 @@ export function answerLocal(question,d,day){
   return x.c.name+' · '+x.state+'\n'+x.suggestion+'\n'+x.ledger.length+' ordini pagati · '+(x.total===null?'Righe ordine incomplete':euro(x.total))+(x.actions.length?'\nUltima conversazione del '+itDate(x.actions[0].occurred_at):'')
  }
  if(named.length>1)return 'Più contatti corrispondono. Apri la scheda corretta in Clienti.'
+ if(/acquisire clienti|trova(re)? clienti|strategia social|piano operativo|piano di oggi/.test(q))return
  const check=/consens|verifica|sospes|pausa/.test(q),reorder=/riordin/.test(q)
  if(check||reorder||/chi devo|chi contatt|chi richiam|priorit|scadenz|oggi|follow up|clienti/.test(q)){
   const pick=rows.filter(x=>check?!x.safe:reorder?x.safe&&x.c.reorder_on&&x.c.reorder_on<=day:x.late)

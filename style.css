@@ -50,3 +50,16 @@ main:has(.login){display:grid;place-items:center;min-height:calc(94dvh - var(--h
 .people-back,.other-pages{display:none}.blank{padding:14px}.form-holder form{max-width:690px;margin:12px auto}.form-holder>.row{max-width:690px;margin:auto}.form-holder h2{margin:0}.form-holder input[type=checkbox]{width:26px;height:26px}
 @media(max-width:919px){main{padding-bottom:calc(115px + env(safe-area-inset-bottom))}nav{grid-template-columns:repeat(5,minmax(0,1fr));border-radius:22px 22px 0 0;gap:2px}.other-pages{display:flex}.other-pages span:first-child{font-size:15px;height:21px}nav:not(.expanded)>button:nth-child(n+6){display:none}nav.expanded>button:nth-child(n+6){grid-row:1}nav.expanded>button:nth-child(-n+5){grid-row:2}nav button{font-size:10px;overflow:hidden;padding:7px 0;letter-spacing:-.01em}nav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis}body:has(nav.expanded) main{padding-bottom:180px}}
 @media(max-width:740px){.people-grid{display:block}.people-grid:not(.reading) .person,.people-grid.reading .directory,.people-shell:has(.reading) .people-top{display:none}.people-back{display:block;padding:0;margin:-8px 0 10px}.people-list{max-height:none}.person{padding:17px}.person-row[aria-pressed=true]{background:transparent}.people-top{margin-bottom:18px}.people-top h1{font-size:35px}.manage{font-size:13px}main{padding-left:14px;padding-right:14px}header{padding-left:15px;padding-right:12px}.header-actions{gap:0}.login{padding:32px 22px 19px}.login h1{font-size:32px}.person-row{padding:14px;gap:10px}.login p{font-size:14px}.card{padding:17px}}
+.planned-row{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);gap:14px;padding:12px 0}
+.planned-row>div{min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}
+.planned-row button{flex:none}
+.form-holder,.form-holder form,.form-holder .row,.form-holder input,.form-holder select,.form-holder h2,.form-holder details,.form-holder label{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.form-holder,.form-holder form,.form-holder>.row{width:100%}
+.form-holder form,.form-holder>.row{max-width:690px}
+.form-holder form{display:block}
+.form-holder>.row{flex-wrap:wrap}
+.form-holder>.row h2{flex:1 1 165px;text-align:right}
+.form-holder form input:not([type=checkbox]),.form-holder form select{display:block;width:100%;font-size:16px}
+.form-holder input[type=datetime-local]{min-height:48px;appearance:none}
+.coach-message{scroll-margin-block:85px 120px}
+@media(max-width:740px){.people-shell,.form-holder,main,.form-holder form{min-width:0;max-width:100%}.form-holder form{padding:17px}.form-holder form input,.form-holder form select{min-width:0;max-width:100%}.form-holder form select{white-space:nowrap;text-overflow:ellipsis}.people-shell:has(.form-holder form)~.manage{display:none}.coach-card textarea{font-size:16px}.coach-prompts button{min-height:42px}.form-holder>.row h2{font-size:18px}}

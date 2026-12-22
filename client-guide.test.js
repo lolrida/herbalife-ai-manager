@@ -8,3 +8,14 @@ test('Only eligible contacts enter the agenda, using Rome dates',()=>{let x=prio
 test('Private guide answers for named contacts and distinguishes paid orders with missing rows',()=>{assert.match(answerLocal('Maria',d,day),/28,22/);assert.match(answerLocal('Maria',{...d,order_items:[]},day),/incomplete/);assert.match(answerLocal('Luca',d,day),/sospeso/)})
 test('Discount is based on the SKU basis and a blank query stays blank',()=>{assert.match(answerLocal('prezzo 511K',d,day),/9,92/);assert.equal(answerLocal(' ',d,day),undefined)})
 test('No reply and undocumented consent must not be suggested',()=>{let text=answerLocal('Chi devo ricontrollare oggi?',d,day);assert.match(text,/Maria/);assert.doesNotMatch(text,/Marco|Luca/);assert.equal(priorities({...d,contacts:[{...c,no_reply:true}]},day)[0].late,false)})
+test('quantities use cents, catalogue names work and plans reach the strategy engine',()=>{
+ assert.match(answerLocal('Margine per 3 pezzi 511K',d,day),/29,76/)
+ assert.match(answerLocal('Detergente',d,day),/21,54/)
+ assert.equal(answerLocal('Trova clienti',d,day),undefined)
+ assert.equal(answerLocal('Preparami un piano operativo per oggi in base ai dati',d,day),undefined)
+})
+test('top margin only considers active products',()=>{
+ const data={...d,products:[...d.products,{...d.products[0],sku:'9999',discount_base:45,active:false}]}
+ assert.match(answerLocal('Quali prodotti hanno i margini più alti?',data,day),/511K/)
+ assert.doesNotMatch(answerLocal('Quali prodotti hanno i margini più alti?',data,day),/9999/)
+})
