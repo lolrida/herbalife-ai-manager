@@ -15,7 +15,7 @@ if(path==='/api/coach'){
 let body='';if(req.method==='POST'){for await(const chunk of req){body+=chunk;if(body.length>12000){res.writeHead(413);return res.end()}}try{req.body=JSON.parse(body)}catch{res.writeHead(400);return res.end(JSON.stringify({error:'JSON non valido'}))}}
 res.status=function(code){this.statusCode=code;return this};res.json=function(data){this.setHeader('Content-Type','application/json');return this.end(JSON.stringify(data))};return await coach(req,res)}
 if(!['GET','HEAD'].includes(req.method)){res.writeHead(405);return res.end()}
-const match=/^\/pack\/(511K|1433|508K|1466|514K|1467|538K|402K)$/.exec(path)
+const match=/^\/pack\/(511K|1433|508K|1466|514K|1467|538K|402K|539K|141K|515K|3968|2561|150K|2564|149K|2562|142K|513K|403K|2565|012K|1065|228K|178K|048K|3976|2600)$/.exec(path)
 if(match){
  const code=match[1].toLowerCase()
  let img=packs.get(code)

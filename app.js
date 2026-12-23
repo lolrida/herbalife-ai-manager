@@ -1,6 +1,6 @@
 import {kinds,extract,fromBackup,writeRegister} from "/registers.js";
 import {fold,priorities,answerLocal} from "/client-guide.js";
-import {film,score,extraShots,isSport} from "/film.js";
+import {film,score,extraShots,isSport,dailyPicks,captionFor} from "/film.js";
 import {recoveryState,recoveryUI} from "/recovery.js";
 import {steps,extra,parse,pack,unpack,rank,report} from "/retail.js";
 import {createSessionStore} from "/session-store.js";
@@ -283,7 +283,7 @@ function unitEstimate(p,rate){
  return {price,base,saving,cost:price-saving}
 }
 let chosenFilm=""
-const campaigns=[["511K"],["1433"],["508K"],["1466"],["514K"],["1467"],["538K"],["402K"]]
+const campaigns=[["511K"],["1433"],["508K"],["1466"],["514K"],["1467"],["538K"],["402K"],...dailyPicks.map(p=>[p.sku])]
 function reelPlan(){
  const items=cache.events.filter(e=>e.external_id?.startsWith("reel-quiz-it-")).sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at))
  if(!items.length)return
@@ -427,7 +427,7 @@ function catalogue(){
   const n=++token,id=select.value,sport=isSport(id),detail=extraShots[id]
   stop();paint=null;play.disabled=save.disabled=true;ctx.clearRect(0,0,1080,1920)
   seconds=sport?14:15;status.textContent="Caricamento delle immagini…"
-  copy.value=captions[id]||""
+  copy.value=captions[id]||captionFor(dailyPicks.find(p=>p.sku===id))
   try{
    const [frames,set,pack]=await Promise.all([detail?null:img("/set"+Number(sport)+".webp"),img("/set2.webp"),img("/pack/"+id)])
    if(n!==token||!stage.isConnected)return

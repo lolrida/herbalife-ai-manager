@@ -91,7 +91,32 @@ const boxes={
  "1466":[524,148,979,696],"514K":[677,112,823,659],"1467":[573,142,920,679],
  "538K":[802,493,1239,1800],"402K":[519,217,987,696]
 }
-export const isSport=k=>["1433","1466","1467","402K"].includes(k)
+export const dailyPicks=[
+{"sku":"539K","box":[600,404,909,652],"sport":false,"label":"HL/Skin · Crema notte","quiz":["30 ml + 15 ml","Bastano per riempire il vasetto?","Mancano 5 ml","45 ml in tutto. Il vasetto è da 50.","NOTTE"],"line":"Hai contato anche tu il siero e il contorno occhi? Qui sommiamo solo i volumi delle confezioni. La crema da notte HL/Skin è da 50 ml.","source":"https://www.herbalife.com/it-it/u/products/hl-skin-crema-da-notte-rivitalizzante-50ml-539k"},
+{"sku":"141K","box":[517,347,983,695],"sport":true,"label":"Protein Chips · Barbecue","quiz":["10 sacchetti. Siete in 3.","Chi si prende l’ultimo?","3 a testa. L’ultimo? Morra cinese.","3 a testa. Per l’ultimo, morra cinese.","BBQ"],"line":"L’amico che dice «io non ne voglio» adesso è il quarto giocatore. La scatola di Protein Chips Barbecue contiene 10 sacchetti da 30 g.","source":"https://www.herbalife.com/it-it/u/products/protein-chips-barbecue-10-x-30g-141k"},
+{"sku":"515K","box":[701,227,799,544],"sport":false,"label":"HL/Skin · Contorno occhi","quiz":["Il doppio di questo tubetto","È il siero o la crema notte?","Il siero","15 ml × 2 = 30 ml. La crema è da 50.","OCCHI"],"line":"Il flacone più alto non sempre contiene di più. Il contorno occhi HL/Skin è da 15 ml, il siero alla niacinamide da 30 ml.","source":"https://www.herbalife.com/it-it/u/products/hl-skin-crema-nutriente-per-il-contorno-occhi-15ml-515k"},
+{"sku":"3968","box":[595,52,909,721],"sport":true,"label":"Barrette · Mandorla e vaniglia","quiz":["14 barrette. Siete in due.","Perché ne manca sempre una?","7 a testa","Se ne conti 6, chiedi al tuo coinquilino.","MANDORLA"],"line":"Quello che ha detto «solo un morso» ha lasciato la carta vuota. La confezione mandorla e vaniglia contiene 14 barrette.","source":"https://www.herbalife.com/it-it/u/products/barretta-proteica-arricchita-con-vitamine-vaniglia-14-x-35g-3968"},
+{"sku":"2561","box":[612,50,890,717],"sport":false,"label":"Herbal Aloe · Bagnoschiuma","quiz":["Un litro di bagnoschiuma","Quanti tubi come questo?","Quattro","Ogni tubo è da 250 ml.","DOCCIA"],"line":"Se anche tu compri il bagnoschiuma quando ne hai ancora tre, sappi che hai appena raggiunto un litro.","source":"https://www.herbalife.com/it-it/u/products/herbal-aloe-bagnoschiuma-250ml-2561"},
+{"sku":"150K","box":[537,147,975,694],"sport":true,"label":"H24 Achieve · Dark Chocolate","quiz":["Mezzo chilo o meno?","6 barrette da 60 g","360 grammi","Mancano 140 g per mezzo chilo.","DARK"],"line":"La scatola sembra grande. Il dato utile, però, è in piccolo. Sei barrette da 60 g fanno 360 g in totale.","source":"https://www.herbalife.com/it-it/u/products/herbalife24-achieve-barretta-proteica-dark-chocolate-6-x-60g-150k"},
+{"sku":"2564","box":[611,48,892,719],"sport":false,"label":"Herbal Aloe · Shampoo","quiz":["Due tubi da 250 ml","Insieme fanno mezzo litro?","Esatto","250 + 250 = 500 ml.","CAPELLI"],"line":"Quel momento in cui ricompri lo shampoo e ne trovi un altro in fondo al cassetto. Adesso hai mezzo litro.","source":"https://www.herbalife.com/it-it/u/products/herbal-aloe-shampoo-fortificante-250ml-2564"},
+{"sku":"149K","box":[522,330,1676,1808],"sport":true,"label":"Hai 6 barrette e 4 amici","quiz":["Una a testa. Quante ne restano?","Una a testa, te compreso.","Ne resta 1","Ti eri contato anche tu?","BISCOTTO"],"line":"Se la tua risposta era due, ti sei dimenticato di te. La confezione H24 Achieve cioccolato e biscotto contiene 6 barrette.","source":"https://www.herbalife.com/it-it/u/products/herbalife24-achieve-barretta-proteica-cioccolato-e-biscotto-6-x-60g-149k"},
+{"sku":"2562","box":[619,47,882,719],"sport":false,"label":"Herbal Aloe · Gel","quiz":["200 ml contro 250 ml","Quanto manca al gel?","50 ml","È la differenza con il bagnoschiuma.","ALOE"],"line":"Sembrano due tubi della stessa misura. Il gel Herbal Aloe è da 200 ml e il bagnoschiuma da 250 ml.","source":"https://www.herbalife.com/it-it/u/products/herbal-aloe-gel-lenitivo-200ml-2562"},
+{"sku":"142K","box":[518,345,983,694],"sport":true,"label":"Protein Chips · Sour Cream","quiz":["10 sacchetti da 30 g","Tre etti o trenta?","Tre etti","300 g. Lo zero stava bene lì.","Dieci per trenta è facile. Il difficile arriva quando qualcuno chiede il peso in etti. La confezione contiene 10 sacchetti."],"line":"Se in testa hai fatto 10 × 30 e poi sei andato in crisi con gli etti, siamo in due. La confezione contiene 10 sacchetti.","source":"https://www.herbalife.com/it-it/u/products/protein-chips-sour-cream-onion-10-x-30g-142k"},
+{"sku":"513K","box":[596,260,904,510],"sport":false,"label":"HL/Skin · Ultimate Tension","quiz":["Due vasetti da 50 ml","Più o meno di una lozione?","Meno","100 ml. La lozione mani e corpo è da 147.","CREMA"],"line":"Quarantasette millilitri di differenza. È il motivo per cui confronto le quantità scritte sulle confezioni.","source":"https://www.herbalife.com/it-it/u/products/hl-skin-crema-ultimate-tension-50ml-513k"},
+{"sku":"403K","box":[549,159,955,720],"sport":true,"label":"H24 · Rebuild Strength","quiz":["1.000 grammi","Quanti etti sono?","10 etti","Un chilo. Quello zero era un indizio.","Sulla confezione di Herbalife24 Rebuild Strength al cioccolato è scritto 1.000 g. Quale numero hai pensato al primo sguardo?"],"line":"La confezione di Herbalife24 Rebuild Strength al cioccolato indica 1.000 g. Io l’ho letto due volte, tu?","source":"https://www.herbalife.com/it-it/u/products/herbalife24-rebuild-strength-cioccolato-1000g-403k"},
+{"sku":"2565","box":[613,49,894,719],"sport":false,"label":"Herbal Aloe · Balsamo","quiz":["Shampoo o balsamo?","Quale dei due contiene di più?","Pari","Entrambi da 250 ml.","BALSAMO"],"line":"Eppure uno dei due finisce sempre prima. Sulla tua mensola chi vince?","source":"https://www.herbalife.com/it-it/u/products/herbal-aloe-balsamo-fortificante-250ml-2565"},
+{"sku":"012K","box":[563,146,950,625],"sport":true,"label":"Iced Coffee · Latte Macchiato","quiz":["308 g sul sacchetto","È il peso del caffè pronto?","No","È il peso del prodotto in polvere.","CAFFE"],"line":"Sul sacchetto trovi il peso della polvere. Per sapere come preparare il Latte Macchiato servono le indicazioni in etichetta.","source":"https://www.herbalife.com/it-it/u/products/high-protein-iced-coffee-latte-macchiato-308g-012k"},
+{"sku":"1065","box":[645,50,850,721],"sport":false,"label":"Aloe · Mango","quiz":["Se lo leggi in fretta è mezzo litro.","Ma quanti ml mancano?","27 ml","473 ml. Il mezzo litro è a 500.","MANGO"],"line":"Quel «quasi mezzo litro» ha un numero preciso. Controlla se avevi indovinato prima del conto alla rovescia.","source":"https://www.herbalife.com/it-it/u/products/aloe-concentrate-alle-erbe-mango-473ml-1065"},
+{"sku":"228K","box":[520,127,980,697],"sport":true,"label":"Formula 1 · Biscotto","quiz":["7 bustine da 26 g","Superi i 200 grammi?","7 × 26. Mancano ancora 18 g.","7 × 26. Mancano ancora 18 g.","SETTE"],"line":"Chi ha fatto 7 × 25 e poi ha aggiunto 7? Il calcolo riguarda il peso totale della confezione di Formula 1 Biscotto Croccante.","source":"https://www.herbalife.com/it-it/u/products/formula-1-nutrtional-shake-mix-biscotto-croccante-7-x-26g-228k"},
+{"sku":"178K","box":[582,81,927,713],"sport":false,"label":"Infuso · Naturale","quiz":["Due piccoli da 51 g","O uno grande da 102 g?","Stesso peso","51 + 51. Stavolta è un pareggio.","INFUSO"],"line":"Stesso gusto naturale, due formati. Ho confrontato il peso indicato sul fronte dei barattoli.","source":"https://www.herbalife.com/it-it/u/products/infuso-a-base-di-erbe-naturale-51g-178k"},
+{"sku":"048K","box":[585,202,1461,1796],"sport":true,"label":"Formula 1 · Vaniglia","quiz":["550 g oppure 780 g","La differenza supera i 200 g?","Sì, è di 230 g","Stesso gusto, due formati.","VANIGLIA"],"line":"Quando cerchi Formula 1 Vaniglia Crème, prima di confrontare le confezioni guarda i grammi. I due formati qui sono 550 e 780 g.","source":"https://www.herbalife.com/it-it/u/products/formula-1-nutritional-shake-mix-vaniglia-creme-780g-048k"},
+{"sku":"3976","box":[598,57,906,716],"sport":false,"label":"Barrette · Agrumi","quiz":["14 barrette. Siete in 5.","Due a testa. Ne restano?","Quattro","Dieci distribuite, quattro nella scatola.","AGRUMI"],"line":"Ecco perché l’ultima barretta scatena un dibattito. La confezione agli agrumi ne contiene 14.","source":"https://www.herbalife.com/it-it/u/products/barretta-proteica-arricchita-con-vitamine-agrumi-14-x-3-5g-3976"},
+{"sku":"2600","box":[618,205,1442,1795],"sport":true,"label":"Protein Drink Mix · Vaniglia","quiz":["A occhio diresti 600 g.","Di quanto hai sbagliato?","12 grammi","La confezione è da 588 g.","Qui è facile arrotondare ancora prima di leggere. Il formato di Protein Drink Mix Vaniglia è da 588 g."],"line":"Mi è venuto da arrotondare ancora prima di leggere. Il formato di Protein Drink Mix Vaniglia è da 588 g.","source":"https://www.herbalife.com/it-it/u/products/protein-drink-mix-vaniglia-588g-2600"}
+]
+for(const p of dailyPicks){boxes[p.sku]=p.box;extraShots[p.sku]=p.quiz}
+export const pickForDay=date=>{const day=Math.floor((Date.parse(date+'T00:00:00Z')-Date.UTC(2026,11,29))/86400000);if(day<0||!Number.isFinite(day))throw Error('Data fuori piano');return dailyPicks[day%dailyPicks.length]}
+export function captionFor(p){return 'Pubblicità · Rida Carola, Distributore Indipendente Herbalife\n\n'+p.quiz[0]+' '+p.quiz[1]+'\n\n'+p.line+'\n\n'+p.label+'\nScrivimi '+p.quiz[4]+' in DM per la scheda italiana con ingredienti e indicazioni.\n\n#Firenze #QuizInTreSecondi' }
+export const isSport=k=>dailyPicks.find(p=>p.sku===k)?.sport??["1433","1466","1467","402K"].includes(k)
 const min=Math.min,max=Math.max,pi=Math.PI,cl=x=>max(0,min(1,x)),ease=x=>1-(1-cl(x))**3
 const mod=x=>x-Math.floor(x)
 export function film(ctx,sku,photos,set,pack,name=""){
@@ -300,10 +325,19 @@ export function film(ctx,sku,photos,set,pack,name=""){
   }
  }
  function still(t){
-  const [detail,question,result,why]=extraShots[sku],ink=sport?white:dark
+  const [detail,question,result,why]=extraShots[sku],ink=sport?white:dark,pick=dailyPicks.find(p=>p.sku===sku)
   const start=sport?3:3.25,reveal=start+3,last=sport?11:12.5
   const guessing=t>=start&&t<reveal,answer=t>=reveal&&t<last
-  stage(t,(answer?1.09:1)+.045*Math.cos(t*1.6),cx,1275,sport?625:725)
+  const h=Math.min(sport?625:725,730*ph/pw)
+  const lift=pick?1+.055*Math.cos(2.4*t)*Math.exp(-t*.5):1
+  stage(t,((answer?1.09:1)+.045*Math.cos(t*1.6))*lift,cx,1275-(h<530?(530-h)*.45:0),h)
+  if(pick){
+   const dur=sport?14:15
+   rect(sport?"#ffffff33":"#20150826",129,212,754,6)
+   rect(sport?yellow:"#60371d",129,212,754*cl(t/dur),6)
+   if(t<start)txt("SCEGLI A MENTE",cx,470,34,"b",ink,750,"center",4)
+   if(answer)txt("LA RISPOSTA",cx,494,35,"b",ink,695,"center",5)
+  }
   if(sport)shade("#04020000","#080401ee",1220,1450)
   if(guessing){
    countdown(t-start,cx,351,106)
@@ -318,7 +352,7 @@ export function film(ctx,sku,photos,set,pack,name=""){
    txt(question,cx,1492,65,"b",ink,838)
   }else{
    const shortTitle={"1466":"CR7 Drive · Barattolo","1467":"CR7 Drive · Bustine","402K":"H24 Prolong Energy Gel","508K":"HL/Skin · Siero","514K":"HL/Skin · Lozione","538K":"HL/Skin · Crema giorno"}
-   txt(shortTitle[sku]||name,cx,368,73,"b",ink,845)
+   txt(pick?.label||shortTitle[sku]||name,cx,368,73,"b",ink,845)
    txt(result,cx,1420,94,"d",ink,834)
    flash(t-last,.4)
   }
