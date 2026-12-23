@@ -328,7 +328,7 @@ export function film(ctx,sku,photos,set,pack,name=""){
   const [detail,question,result,why]=extraShots[sku],ink=sport?white:dark,pick=dailyPicks.find(p=>p.sku===sku)
   const start=sport?3:3.25,reveal=start+3,last=sport?11:12.5
   const guessing=t>=start&&t<reveal,answer=t>=reveal&&t<last
-  const h=Math.min(sport?625:725,730*ph/pw)
+  const h=Math.min(sport?625:pick?635:725,730*ph/pw)
   const lift=pick?1+.055*Math.cos(2.4*t)*Math.exp(-t*.5):1
   stage(t,((answer?1.09:1)+.045*Math.cos(t*1.6))*lift,cx,1275-(h<530?(530-h)*.45:0),h)
   if(pick){
@@ -336,7 +336,7 @@ export function film(ctx,sku,photos,set,pack,name=""){
    rect(sport?"#ffffff33":"#20150826",129,212,754,6)
    rect(sport?yellow:"#60371d",129,212,754*cl(t/dur),6)
    if(t<start)txt("SCEGLI A MENTE",cx,470,34,"b",ink,750,"center",4)
-   if(answer)txt("LA RISPOSTA",cx,494,35,"b",ink,695,"center",5)
+   if(answer)txt("LA RISPOSTA",cx,460,35,"b",ink,695,"center",5)
   }
   if(sport)shade("#04020000","#080401ee",1220,1450)
   if(guessing){
