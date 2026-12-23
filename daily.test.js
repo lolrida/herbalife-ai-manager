@@ -20,3 +20,12 @@ test('date selection crosses the year in the correct order',()=>{
  assert.equal(pickForDay('2027-01-01').sku,'3968')
  assert.throws(()=>pickForDay('2026-12-28'))
 })
+test('January product labels stay separate from the quiz setup',()=>{
+ const p=pickForDay('2027-01-05')
+ assert.equal(p.sku,'149K')
+ assert.match(p.label,/Achieve.*Cioccolato e biscotto/)
+ assert.match(p.quiz[0],/6 barrette.*4 amici/)
+ assert.match(captionFor(p),/Ne restano|ne restano/)
+ assert.doesNotMatch(captionFor(p),/Il quiz di oggi è su Hai /)
+ assert.equal(pickForDay('2027-01-01').quiz[2],'No, 7 a testa')
+})
