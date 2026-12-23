@@ -29,3 +29,11 @@ test('January product labels stay separate from the quiz setup',()=>{
  assert.doesNotMatch(captionFor(p),/Il quiz di oggi è su Hai /)
  assert.equal(pickForDay('2027-01-01').quiz[2],'No, 7 a testa')
 })
+
+test('All 28 Reel codes are single unique words and the renderer keeps the right keyword',()=>{
+ const keys=['GEL','SHAKER',...Object.values(extraShots).map(q=>q[4])]
+ assert.equal(keys.length,28)
+ assert.equal(new Set(keys).size,keys.length)
+ for(const key of keys)assert.match(key,/^[A-Z]{3,15}$/)
+ for(const item of dailyPicks)assert.equal(captionFor(item).match(/Scrivimi ([A-Z]+) in DM/)[1],item.quiz[4])
+})

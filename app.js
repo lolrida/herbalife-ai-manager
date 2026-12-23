@@ -5,7 +5,7 @@ import {recoveryState,recoveryUI} from "/recovery.js";
 import {steps,extra,parse,pack,unpack,rank,report} from "/retail.js";
 import {createSessionStore} from "/session-store.js";
 const BASE="https://zmzddynfdnrhcvivbtms.supabase.co", KEY="sb_publishable_G5L4kzD_mPWNYVA7Tf4Pcw_e4rM1a4F";
-const store=createSessionStore(window.localStorage,window.sessionStorage);const routes=new Map([["#agenda","Calendario"],["#assistente","Sales AI"],["#clienti","CRM"],["#reel","Studio Reel"],["#listino","Listino"]])
+const store=createSessionStore(window.localStorage,window.sessionStorage);const routes=new Map([["#whatsapp","Messaggi"],["#messaggi","Messaggi"],["#agenda","Calendario"],["#assistente","Sales AI"],["#clienti","CRM"],["#reel","Studio Reel"],["#listino","Listino"]])
 let session=null, page=routes.get(location.hash)||"CRM", cache={},sessionEpoch=0; const root=document.querySelector("#root"),nav=document.querySelector("#nav"),logout=document.querySelector("#logout");
 const el=(tag,txt,cls)=>{let x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;if(cls)x.className=cls;return x};const add=(p,...xs)=>{p.append(...xs);return p};const button=(txt,fn,cls)=>{const b=el("button",txt,cls);b.type="button";b.onclick=fn;return b};const money=x=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(x);const today=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Rome"});
 let refreshPending=null;
@@ -30,7 +30,7 @@ const modules=["CRM","Dashboard","Calendario","Sales AI","Studio Reel","Listino"
 
 const iconPaths={"Studio Reel":"M3 9h18V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9 M8 3l3 6m3-6 3 6 M10 12l5 3-5 3z",Listino:"M3 4H12L21 13L13 21L3 11Z M8 7a1 1 0 1 0 0 2 1 1 0 1 0 0-2",moon:"M20.5 14.5A9 9 0 0 1 9.5 3.5a9.1 9.1 0 1 0 11 11Z",sun:"M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1",search:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6",exit:"M11 4H5v16h6 M10 12h11m-5-5 5 5-5 5",arrow:"M9 6l6 6-6 6","Dashboard":"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z","CRM":"M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M20 21v-2a4 4 0 0 0-3-3.9","Team":"M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M2 21v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3 M15 14h3a4 4 0 0 1 4 4v3","Supervisore":"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12 M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4","Calendario":"M4 5h16a1 1 0 0 1 1 1v14H3V6a1 1 0 0 1 1-1 M7 3v4 M17 3v4 M3 10h18 M7 14h2 M12 14h2 M7 17h2","Contabilità":"M3 6h16a2 2 0 0 1 2 2v12H3z M3 6l14-3v3 M16 11h6v5h-6a2.5 2.5 0 0 1 0-5","Sales AI":"M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4L12 3 M20 2v4 M18 4h4","Statistiche":"M3 3v18h18 M7 17v-6 M12 17V6 M17 17v-9"};
 function uiIcon(name){const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("class","nav-icon");svg.setAttribute("aria-hidden","true");const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",iconPaths[name]||iconPaths.Dashboard);svg.append(p);return svg}
-const pageDescriptions={"Dashboard":"Il tuo business, in un unico posto.","CRM":"Organizza i contatti e gestisci le prossime conversazioni.","Team":"Monitora la tua rete commerciale.","Supervisore":"Segui l’avanzamento verso il tuo obiettivo PV.","Calendario":"Organizza appuntamenti e attività quotidiane.","Contabilità":"Tieni sotto controllo ricavi, costi e margini.","Sales AI":"Pianifica le prossime azioni con il tuo assistente commerciale.","Statistiche":"Esamina i risultati del tuo business."};
+const pageDescriptions={"Messaggi":"Schede dai Reel e saluto WhatsApp Business.","Dashboard":"Il tuo business, in un unico posto.","CRM":"Organizza i contatti e gestisci le prossime conversazioni.","Team":"Monitora la tua rete commerciale.","Supervisore":"Segui l’avanzamento verso il tuo obiettivo PV.","Calendario":"Organizza appuntamenti e attività quotidiane.","Contabilità":"Tieni sotto controllo ricavi, costi e margini.","Sales AI":"Pianifica le prossime azioni con il tuo assistente commerciale.","Statistiche":"Esamina i risultati del tuo business."};
 function navButton(n){const b=button("",()=>{if(page!==n){page=n;window.scrollTo(0,0);render()}else{nav.classList.remove("expanded");nav.querySelector(".other-pages")?.setAttribute("aria-expanded","false");window.scrollTo(0,0)}},n===page?"active":"");b.setAttribute("aria-current",n===page?"page":"false");add(b,uiIcon(n),el("span",n==="CRM"?"Clienti":n==="Dashboard"?"Oggi":n==="Sales AI"?"Assistente":n==="Calendario"?"Agenda":n==="Supervisore"?"Obiettivo":n==="Contabilità"?"Finanze":n));return b}
 function pageHead(){const h=el("div",undefined,"page-head");add(h,el("div","FIRENZE  ·  "+new Date().toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Rome"}),"eyebrow"),el("h1",sectionNames[page]||page),el("p",pageDescriptions[page]||""));return h}
 const themeButton=document.querySelector("#theme");function setTheme(t){document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#0a1427":"#e6f2fd";themeButton.replaceChildren(uiIcon(t==="dark"?"sun":"moon"));themeButton.title=t==="dark"?"Tema chiaro":"Tema scuro";themeButton.setAttribute("aria-label",themeButton.title);try{localStorage.setItem("hm-theme",t)}catch{}}let preferred="light";try{preferred=localStorage.getItem("hm-theme")==="dark"?"dark":"light"}catch{}setTheme(preferred);themeButton.onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
@@ -73,6 +73,54 @@ function renderMenu(){
  if(modules.indexOf(page)>3)extraBtn.classList.add("active")
  nav.replaceChildren(...nodes.slice(0,4),extraBtn,...nodes.slice(4))
 }
+async function reelMessages(){
+ const frame=el('div',undefined,'reply-hub')
+ const wa=el('section',undefined,'card wa-start'),inbox=el('section',undefined,'card dm-start')
+ const label=el('span','WhatsApp Business','reply-brand')
+ const txt=el('p','Caricamento del testo…','wa-text');txt.tabIndex=0
+ const copy=button('Copia messaggio',async()=>{
+   try{await navigator.clipboard.writeText(txt.textContent);copy.textContent='Copiato ✓';hint.textContent='Ora incollalo nel messaggio di benvenuto di WhatsApp Business.'}
+   catch{const range=document.createRange();range.selectNodeContents(txt);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);hint.textContent='Testo selezionato. Scegli Copia nel menu del telefono.'}
+ },'primary')
+ copy.disabled=true
+ const hint=el('p','Il pulsante copia il testo. L’attivazione avviene sul telefono.','copy-hint');hint.setAttribute('role','status')
+ const guide=el('a','Guida WhatsApp ↗');guide.href='https://faq.whatsapp.com/501866148528310/';guide.target='_blank';guide.rel='noopener noreferrer'
+ const instructions=el('ol')
+ for(const step of ['Apri WhatsApp Business sul telefono e vai in Strumenti → Messaggio di benvenuto.','Attiva l’invio e incolla il testo qui sopra.','In Destinatari scegli “Tutti quelli non in rubrica” e salva.'])instructions.append(el('li',step))
+ add(wa,label,el('h2','Mystery Box'),txt,copy,hint,instructions,el('p','Il saluto parte al primo messaggio o dopo 14 giorni di inattività. Il telefono deve essere connesso a Internet.','copy-hint'),guide)
+ const series=[{"sku":"511K","word":"GEL","source":"https://www.herbalife.com/it-it/u/products/hl-skin-gel-detergente-levigante-147ml-511k"},{"sku":"1433","word":"SHAKER","source":"https://www.herbalife.com/it-it/u/products/herbalife24-hydrate-arancia-20-x-5-3g-1433"},{"sku":"1466","word":"SPORT","source":"https://www.herbalife.com/it-it/u/products/herbalife24-cr7-drive-bacche-di-acai-540g-1466"},{"sku":"1467","word":"BORSA","source":"https://www.herbalife.com/it-it/u/products/herbalife24-cr7-drive-bacche-di-acai-10-x-27g-1467"},{"sku":"508K","word":"SIERO","source":"https://www.herbalife.com/it-it/u/products/hl-skin-siero-niacinamide-10-30ml-508k"},{"sku":"514K","word":"MANI","source":"https://www.herbalife.com/it-it/u/products/hl-skin-lozione-nutriente-per-mani-corpo-147ml-514k"},{"sku":"538K","word":"GIORNO","source":"https://www.herbalife.com/it-it/u/products/hl-skin-crema-giorno-radiance-spf-30-50ml-538k"},{"sku":"402K","word":"FRAGOLA","source":"https://www.herbalife.com/it-it/u/products/herbalife24-prolong-energy-gel-fragola-10-bustine-402k"}].concat(dailyPicks.map(p=>({word:p.quiz[4],source:p.source,sku:p.sku})))
+ const activity=cache.activities.filter(a=>/^(Instagram|Messenger) · [A-Z]{3,15}$/.test(a.activity_type))
+ const people=new Set(activity.map(a=>a.contact_id))
+ const pending=activity.filter(a=>/invio da verificare/i.test(a.notes||'')).length
+ const recent=el('div',undefined,'dm-recent')
+ const find=el('input',undefined,'search-people');find.type='search';find.placeholder='Cerca una parola o un prodotto';find.setAttribute('aria-label',find.placeholder)
+ const list=el('div',undefined,'dm-codes')
+ function refresh(){
+  list.replaceChildren()
+  for(const entry of series){
+   const {word,source,sku}=entry
+   const product=cache.products.find(p=>p.sku===sku&&p.active)
+   if(!product||!fold(word+' '+product.name+' '+sku).includes(fold(find.value)))continue
+   const link=el('a',undefined,'dm-code');link.href=source;link.target='_blank';link.rel='noopener noreferrer'
+   add(link,el('strong',word),el('span',product.name),el('span','↗'));list.append(link)
+  }
+  if(!list.children.length)list.append(el('p','Nessuna scheda trovata.'))
+ }
+ find.oninput=refresh
+ add(inbox,el('span','Instagram e Messenger','reply-brand'),el('h2','Richieste dai Reel'),el('p','Il controllo è orario. Ogni parola apre la scheda italiana inviata in risposta.','copy-hint'),recent,el('h3','Schede prodotto'),find,list)
+ add(recent,el('strong',people.size+' contatti'),el('span',activity.length+' richieste · '+pending+' da verificare'))
+ for(const item of activity.slice(0,4)){
+  const c=cache.contacts.find(c=>c.id===item.contact_id)
+  recent.append(el('p',item.activity_type+' · '+(c?.name||'Cliente')+' · '+(/^Scheda inviata/.test(item.notes||'')?'Inviata':'Da verificare')))
+ }
+ const back=button('‹ Clienti',()=>{location.hash='clienti'})
+ add(frame,wa,inbox);add(root,back,frame);refresh()
+ try{
+  const [tpl]=await request('/rest/v1/channel_templates?slug=eq.mystery-box&select=body&limit=1')
+  if(!tpl?.body)throw Error()
+  txt.textContent=tpl.body;copy.disabled=false
+ }catch{txt.textContent='Testo non disponibile. Riapri la pagina per riprovare.'}
+}
 function clients(){
  const people=priorities(cache,today())
  const shell=el("div",undefined,"people-shell")
@@ -102,7 +150,8 @@ function clients(){
  }
  const heading=el("div")
  add(heading,el("h1","Clienti"),el("small",people.length+" schede · "+people.filter(x=>x.late).length+" in agenda"))
- add(toolbar,heading,button("+ Nuovo",()=>openForm("contacts"),"primary"))
+ const replies=button("DM",()=>{location.hash="messaggi"},"dm-open");replies.setAttribute("aria-label","Messaggi e WhatsApp");replies.title="Messaggi e WhatsApp"
+ add(toolbar,heading,replies,button("+ Nuovo",()=>openForm("contacts"),"primary"))
  const chip=(text,cls)=>el("span",text,"status-pill "+cls)
  function avatar(c){
   const n=c.name.trim().split(/\s+/)
@@ -185,7 +234,7 @@ const privacy=el("small","Non inserire nomi, email, numeri di telefono o dati sa
 add(c,suggestions,out,q,send,notice,actionBox,privacy);return c}
 
 const sectionNames={"Dashboard":"Oggi","Calendario":"Agenda","Contabilità":"Finanze","Sales AI":"Assistente","Supervisore":"Obiettivo"}
-let renderVersion=0;async function render(){const version=++renderVersion;root.replaceChildren(el("div","Caricamento…","loading"));try{const tables=["profiles","goals","agent_sessions","agent_messages","retail_records",...Object.keys(schemas).filter(t=>!kinds.includes(t))];const vals=await Promise.all(tables.map(t=>db(t)));if(version!==renderVersion||!session)return;cache=Object.fromEntries(tables.map((t,i)=>[t,vals[i]]));Object.assign(cache,extract(cache.retail_records));delete cache.retail_records;root.dataset.view=page;const m=metrics();if(routes.has(location.hash)&&routes.get(location.hash)!==page)history.replaceState(null,"",location.pathname);renderMenu();root.replaceChildren(pageHead());if(page==="CRM"){clients();return}catalogue();retailView();if(page==="Dashboard"||page==="Statistiche"){add(root,tracker(m),cards([["Clienti",m.clients],["Team",m.team],["Ricavi",money(m.revenue)],["Risultato stimato",money(m.profit)],["Ordini pagati",m.paid],["Spese",money(m.expenses)]]));if(page==="Dashboard")add(root,overviewColumns(dailyOverview(),followups()),monthChart(),coach(m));else add(root,monthChart(),overviewColumns(weeklyPlan(m),funnel()),el("p","Risultato stimato prima delle imposte; i resi parziali e i tributi non sono ancora modellati."))}if(page==="Supervisore"){add(root,tracker(m),goalSettings(m),weeklyPlan(m),volumeImport(),editor("volume_entries","Registro PV",cache.volume_entries))}if(page==="Team")root.append(editor("team_members","Distributori",cache.team_members));if(page==="Calendario"){reelPlan();root.append(calendarTools());add(root,editor("events","Appuntamenti",cache.events),editor("tasks","Attività",cache.tasks));root.append(el("p","Esporta gli eventi in formato ICS per importarli in Calendario Apple. Sincronizzazione diretta non attiva."))}if(page==="Contabilità"){for(const [t,n] of [["orders","Ordini"],["order_items","Righe ordine"],["expenses","Spese"],["products","Catalogo"]]){const e=editor(t,n,cache[t]);if(t==="products")root.append(add(el("details",undefined,"card"),el("summary","Gestisci il catalogo · "+cache.products.length),e));else root.append(e)}}if(page==="Sales AI")root.append(overviewColumns(coach(m),conversationHistory()))}catch(e){if(version!==renderVersion||!session)return;root.replaceChildren();error(e);root.append(button("Riprova",render))}}
+let renderVersion=0;async function render(){const version=++renderVersion;root.replaceChildren(el("div","Caricamento…","loading"));try{const tables=["profiles","goals","agent_sessions","agent_messages","retail_records",...Object.keys(schemas).filter(t=>!kinds.includes(t))];const vals=await Promise.all(tables.map(t=>db(t)));if(version!==renderVersion||!session)return;cache=Object.fromEntries(tables.map((t,i)=>[t,vals[i]]));Object.assign(cache,extract(cache.retail_records));delete cache.retail_records;root.dataset.view=page;const m=metrics();if(routes.has(location.hash)&&routes.get(location.hash)!==page)history.replaceState(null,"",location.pathname);renderMenu();root.replaceChildren(pageHead());if(page==="Messaggi"){await reelMessages();return}if(page==="CRM"){clients();return}catalogue();retailView();if(page==="Dashboard"||page==="Statistiche"){add(root,tracker(m),cards([["Clienti",m.clients],["Team",m.team],["Ricavi",money(m.revenue)],["Risultato stimato",money(m.profit)],["Ordini pagati",m.paid],["Spese",money(m.expenses)]]));if(page==="Dashboard")add(root,overviewColumns(dailyOverview(),followups()),monthChart(),coach(m));else add(root,monthChart(),overviewColumns(weeklyPlan(m),funnel()),el("p","Risultato stimato prima delle imposte; i resi parziali e i tributi non sono ancora modellati."))}if(page==="Supervisore"){add(root,tracker(m),goalSettings(m),weeklyPlan(m),volumeImport(),editor("volume_entries","Registro PV",cache.volume_entries))}if(page==="Team")root.append(editor("team_members","Distributori",cache.team_members));if(page==="Calendario"){reelPlan();root.append(calendarTools());add(root,editor("events","Appuntamenti",cache.events),editor("tasks","Attività",cache.tasks));root.append(el("p","Esporta gli eventi in formato ICS per importarli in Calendario Apple. Sincronizzazione diretta non attiva."))}if(page==="Contabilità"){for(const [t,n] of [["orders","Ordini"],["order_items","Righe ordine"],["expenses","Spese"],["products","Catalogo"]]){const e=editor(t,n,cache[t]);if(t==="products")root.append(add(el("details",undefined,"card"),el("summary","Gestisci il catalogo · "+cache.products.length),e));else root.append(e)}}if(page==="Sales AI")root.append(overviewColumns(coach(m),conversationHistory()))}catch(e){if(version!==renderVersion||!session)return;root.replaceChildren();error(e);root.append(button("Riprova",render))}}
 
 
 function overviewColumns(...items){const wrap=el("div",undefined,"overview-columns");wrap.append(...items);return wrap}

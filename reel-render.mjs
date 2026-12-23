@@ -9,7 +9,8 @@ const p=proposed?.sku?dailyPicks.find(v=>v.sku===proposed.sku):pickForDay(day)
 if(!p)throw Error('Invalid product')
 if(proposed){
  if(!Array.isArray(proposed.quiz)||proposed.quiz.length!==5||!proposed.quiz.every(x=>typeof x==='string'&&x.length>0&&x.length<53)||!proposed.line||proposed.line.length>500)throw Error('Quiz fields')
- p.quiz.splice(0,5,...proposed.quiz);p.line=proposed.line
+ // Keep the verified product code even when the daily question changes.
+ p.quiz.splice(0,4,...proposed.quiz.slice(0,4));p.line=proposed.line
 }
 const {sku}=p,base='https://www.herbalife.com/assets/market-reusable-assets/emea/italy/images/canister/pc-'+sku.toLowerCase()+'-it.png'
 async function resource(path){
