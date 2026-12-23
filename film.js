@@ -115,7 +115,12 @@ export const dailyPicks=[
 ]
 for(const p of dailyPicks){boxes[p.sku]=p.box;extraShots[p.sku]=p.quiz}
 export const pickForDay=date=>{const day=Math.floor((Date.parse(date+'T00:00:00Z')-Date.UTC(2026,11,29))/86400000);if(day<0||!Number.isFinite(day))throw Error('Data fuori piano');return dailyPicks[day%dailyPicks.length]}
-export function captionFor(p){return 'Pubblicità · Rida Carola, Distributore Indipendente Herbalife\n\n'+p.quiz[0]+'\n'+p.quiz[1]+'\n\n'+p.line+'\n\n'+p.label+'\nScrivimi '+p.quiz[4]+' in DM per la scheda italiana con ingredienti e indicazioni.\n\n#Firenze #QuizInTreSecondi' }
+export function captionFor(p){
+ const introduction=['Da Distributore Indipendente Herbalife ti presento ','Il quiz di oggi è su '+p.label+'. Te lo propongo come Distributore Indipendente Herbalife.','Tra i prodotti che propongo come Distributore Indipendente Herbalife c’è ']
+ const i=dailyPicks.indexOf(p)%3
+ const role=i===1?introduction[1]:introduction[i]+p.label+'.'
+ return p.quiz[0]+'\n'+p.quiz[1]+'\n\n'+role+' '+p.line+'\n\nScrivimi '+p.quiz[4]+' in DM per la scheda italiana.'
+}
 export const isSport=k=>dailyPicks.find(p=>p.sku===k)?.sport??["1433","1466","1467","402K"].includes(k)
 const min=Math.min,max=Math.max,pi=Math.PI,cl=x=>max(0,min(1,x)),ease=x=>1-(1-cl(x))**3
 const mod=x=>x-Math.floor(x)

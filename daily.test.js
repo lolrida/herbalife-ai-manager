@@ -9,7 +9,8 @@ test('daily quizzes are distinct and contain a complete answer, a public source 
   assert.equal(p.quiz.length,5)
   assert.ok(p.quiz[2].length<21)
   assert.ok(extraShots[p.sku]===p.quiz)
-  assert.ok(captionFor(p).startsWith('Pubblicità'))
+  assert.doesNotMatch(captionFor(p),/pubblicit|sponsorizz|#adv|Firenze|Rida Carola|@/i)
+  assert.match(captionFor(p),/Distributore Indipendente Herbalife/)
   assert.ok(captionFor(p).includes('Scrivimi '+p.quiz[4]+' in DM'))
  }
 })
