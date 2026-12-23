@@ -1,0 +1,21 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {dailyPicks,pickForDay,captionFor,extraShots} from './film.js'
+test('daily quizzes are distinct and contain a complete answer, a public source and a DM keyword',()=>{
+ assert.equal(new Set(dailyPicks.map(p=>p.sku)).size,20)
+ for(const p of dailyPicks){
+  assert.ok(p.source.startsWith('https://www.herbalife.com/it-it/u/products/'))
+  assert.ok(p.source.endsWith(p.sku.toLowerCase()))
+  assert.equal(p.quiz.length,5)
+  assert.ok(p.quiz[2].length<21)
+  assert.ok(extraShots[p.sku]===p.quiz)
+  assert.ok(captionFor(p).startsWith('Pubblicità'))
+  assert.ok(captionFor(p).includes('Scrivimi '+p.quiz[4]+' in DM'))
+ }
+})
+test('date selection crosses the year in the correct order',()=>{
+ assert.equal(pickForDay('2026-12-29').sku,'539K')
+ assert.equal(pickForDay('2026-12-30').quiz[2],'Ne avanza 1')
+ assert.equal(pickForDay('2027-01-01').sku,'3968')
+ assert.throws(()=>pickForDay('2026-12-28'))
+})
